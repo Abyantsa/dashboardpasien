@@ -179,5 +179,98 @@ void main() {
         expect(provider.pendingCount, equals(0));
       });
     });
+
+    group('persistence', () {
+      test('offline add persists pending creates to storage', () async {
+        final client = MockClient((request) {
+          requests.add(request);
+          return {'throw': http.ClientException('network down')};
+        });
+        final provider = buildProvider(client: client);
+
+        await provider.addPatient(makePatient('p1'));
+
+        final persisted = await storage.loadPendingCreates();
+        expect(persisted, hasLength(1));
+        expect(persisted.first.id, equals('p1'));
+      });
+
+      test(
+        'offline updateStatus persists pending updates to storage',
+        () async {
+          final client = MockClient((request) {
+            requests.add(request);
+            return {'throw': http.ClientException('network down')};
+          });
+          final provider = buildProvider(client: client);
+
+          await provider.updateStatus('p1', QueueStatus.cancelled);
+
+          final persisted = await storage.loadPendingUpdates();
+          expect(persisted, hasLength(1));
+          expect(persisted.first.id, equals('p1'));
+          expect(persisted.first.status, equals(QueueStatus.cancelled));
+        },
+      );
+
+      test('restorePending reloads persisted ops after restart', () async {
+        final client = MockClient((request) {
+          requests.add(request);
+          return {'throw': http.ClientException('network down')};
+        });
+        final provider = buildProvider(client: client);
+        await provider.addPatient(makePatient('p1'));
+        await provider.updateStatus('p2', QueueStatus.served);
+        expect(provider.pendingCount, equals(2));
+
+        // Simulate app restart: a fresh provider restored from the same storage.
+        final restored = buildProvider(client: client);
+        expect(restored.pendingCount, equals(0));
+
+        await restored.restorePending();
+
+        expect(restored.pendingCount, equals(2));
+        expect(restored.pendingCreates.first.id, equals('p1'));
+        expect(restored.pendingUpdates.first.id, equals('p2'));
+      });
+
+      test('failed sync keeps pending in memory and storage', () async {
+        final client = MockClient((request) {
+          requests.add(request);
+          if (request.url.path.endsWith('/api/sync')) {
+            return {'throw': http.ClientException('still offline')};
+          }
+          return {'throw': http.ClientException('network down')};
+        });
+        final provider = buildProvider(client: client);
+        await provider.addPatient(makePatient('p1'));
+
+        await provider.sync();
+
+        expect(provider.pendingCount, equals(1));
+        final persisted = await storage.loadPendingCreates();
+        expect(persisted, hasLength(1));
+      });
+
+      test('successful sync clears persisted pending', () async {
+        final client = MockClient((request) {
+          requests.add(request);
+          if (request.url.path.endsWith('/api/sync')) {
+            return {
+              'data': {'ok': true},
+            };
+          }
+          return {'throw': http.ClientException('network down')};
+        });
+        final provider = buildProvider(client: client);
+        await provider.addPatient(makePatient('p1'));
+
+        await provider.sync();
+
+        expect(provider.pendingCount, equals(0));
+        expect(await storage.loadPendingCreates(), isEmpty);
+        expect(await storage.loadPendingUpdates(), isEmpty);
+      });
+    });
   });
 }

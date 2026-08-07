@@ -33,6 +33,17 @@ class PatientProvider extends ChangeNotifier {
 
   bool get hasPending => pendingCount > 0;
 
+  /// Restores queued offline changes from storage (call at startup).
+  Future<void> restorePending() async {
+    final creates = await _storage.loadPendingCreates();
+    final updates = await _storage.loadPendingUpdates();
+    _pendingCreates.addAll(creates);
+    _pendingUpdates.addAll(updates);
+    if (creates.isNotEmpty || updates.isNotEmpty) {
+      notifyListeners();
+    }
+  }
+
   /// Creates a patient on the backend, or queues it locally when offline.
   ///
   /// Always returns a [Patient] (the server response when online, or the
@@ -42,6 +53,7 @@ class PatientProvider extends ChangeNotifier {
       return await _api.createPatient(patient);
     } catch (_) {
       _pendingCreates.add(patient);
+      await _storage.savePendingCreates(_pendingCreates);
       notifyListeners();
       return patient;
     }
@@ -53,25 +65,35 @@ class PatientProvider extends ChangeNotifier {
       await _api.updatePatientStatus(id, status);
     } catch (_) {
       _pendingUpdates.add((id: id, status: status));
+      await _storage.savePendingUpdates(_pendingUpdates);
       notifyListeners();
     }
   }
 
   /// Pushes queued offline changes to the backend and records sync time.
+  ///
+  /// On failure the pending lists are kept (and remain persisted) so a later
+  /// [sync] can retry. Failures are not rethrown: being offline is expected.
   Future<void> sync() async {
     if (_isSyncing) return;
     _isSyncing = true;
     notifyListeners();
     try {
       if (hasPending) {
-        await _api.sync(
-          patientsToCreate: _pendingCreates,
-          statusUpdates: _pendingUpdates
-              .map((u) => (id: u.id, status: u.status.value))
-              .toList(),
-        );
+        try {
+          await _api.sync(
+            patientsToCreate: _pendingCreates,
+            statusUpdates: _pendingUpdates
+                .map((u) => (id: u.id, status: u.status.value))
+                .toList(),
+          );
+        } catch (_) {
+          return;
+        }
         _pendingCreates.clear();
         _pendingUpdates.clear();
+        await _storage.savePendingCreates(_pendingCreates);
+        await _storage.savePendingUpdates(_pendingUpdates);
       }
       _lastSync = DateTime.now();
       await _storage.saveLastSync(_lastSync!);

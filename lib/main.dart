@@ -17,6 +17,8 @@ Future<void> main() async {
   final api = ApiService(baseUrl: apiBaseUrl);
   final queueProvider = QueueProvider(api: api, storage: storage);
   final patientProvider = PatientProvider(api: api, storage: storage);
+  await patientProvider.restorePending();
+  patientProvider.sync();
 
   runApp(
     DashboardPasienApp(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:dashboard_pasien/providers/patient_provider.dart';
 import 'package:dashboard_pasien/providers/queue_provider.dart';
 import 'package:dashboard_pasien/screens/add_patient_screen.dart';
 import 'package:dashboard_pasien/screens/patient_detail_screen.dart';
@@ -43,6 +44,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Pushes offline changes, then reloads the current queue so the server
+  /// response reconciles with the local cache.
+  Future<void> _syncAndRefresh() async {
+    final queueProvider = context.read<QueueProvider>();
+    final patientProvider = context.read<PatientProvider>();
+    await patientProvider.sync();
+    await queueProvider.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<QueueProvider>();
@@ -76,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat ulang',
-            onPressed: () => provider.refresh(),
+            onPressed: _syncAndRefresh,
           ),
         ],
       ),
@@ -103,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.cloud_off,
         title: provider.error!,
         actionLabel: 'Coba lagi',
-        onAction: () => provider.refresh(),
+        onAction: _syncAndRefresh,
       );
     }
 

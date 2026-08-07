@@ -122,16 +122,84 @@ void main() {
       });
     });
 
+    group('pending sync ops', () {
+      test('persists and loads pending creates', () async {
+        final patient = Patient(
+          id: 'p1',
+          name: 'John Doe',
+          age: 30,
+          complaint: 'Fever',
+          phoneNumber: '08123456789',
+          registeredAt: DateTime(2024, 1, 15, 9, 0),
+          status: QueueStatus.waiting,
+          queueNumber: 1,
+          queueDate: testDate,
+        );
+
+        await storageService.savePendingCreates([patient]);
+        final loaded = await storageService.loadPendingCreates();
+
+        expect(loaded, hasLength(1));
+        expect(loaded.first.id, equals('p1'));
+        expect(loaded.first.name, equals('John Doe'));
+      });
+
+      test('persists and loads pending updates', () async {
+        await storageService.savePendingUpdates([
+          (id: 'p1', status: QueueStatus.called),
+          (id: 'p2', status: QueueStatus.cancelled),
+        ]);
+
+        final loaded = await storageService.loadPendingUpdates();
+
+        expect(loaded, hasLength(2));
+        expect(loaded[0].id, equals('p1'));
+        expect(loaded[0].status, equals(QueueStatus.called));
+        expect(loaded[1].status, equals(QueueStatus.cancelled));
+      });
+
+      test('returns empty lists when nothing persisted', () async {
+        expect(await storageService.loadPendingCreates(), isEmpty);
+        expect(await storageService.loadPendingUpdates(), isEmpty);
+      });
+
+      test('returns empty list for corrupted persisted data', () async {
+        SharedPreferences.setMockInitialValues({
+          'pending_sync_creates': 'not-json',
+          'pending_sync_updates': '[{"id": 42}]',
+        });
+        final fresh = await StorageService.create();
+
+        expect(await fresh.loadPendingCreates(), isEmpty);
+        expect(await fresh.loadPendingUpdates(), isEmpty);
+      });
+    });
+
     group('clear', () {
       test('clears all cached data', () async {
         final queue = DailyQueue.empty(testDate);
         await storageService.saveQueue(queue);
         await storageService.saveLastSync(DateTime(2024, 1, 15));
+        await storageService.savePendingCreates([
+          Patient(
+            id: 'p1',
+            name: 'John Doe',
+            age: 30,
+            complaint: 'Fever',
+            phoneNumber: '08123456789',
+            registeredAt: DateTime(2024, 1, 15, 9, 0),
+            status: QueueStatus.waiting,
+            queueNumber: 1,
+            queueDate: testDate,
+          ),
+        ]);
 
         await storageService.clear();
 
         expect(await storageService.loadQueue(testDate), isNull);
         expect(await storageService.loadLastSync(), isNull);
+        expect(await storageService.loadPendingCreates(), isEmpty);
+        expect(await storageService.loadPendingUpdates(), isEmpty);
       });
     });
   });
