@@ -1,3 +1,4 @@
+import 'package:uuid/uuid.dart';
 import 'package:dashboard_pasien/utils/date_utils.dart';
 
 /// Queue status enum
@@ -62,7 +63,7 @@ class Patient {
     required DateTime queueDate,
   }) {
     return Patient(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: const Uuid().v4(),
       name: name,
       age: age,
       complaint: complaint,

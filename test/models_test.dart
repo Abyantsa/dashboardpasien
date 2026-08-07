@@ -52,6 +52,23 @@ void main() {
       expect(testPatient.registeredAt, isNotNull);
     });
 
+    test('create generates unique UUID v4 ids', () {
+      final second = Patient.create(
+        name: 'Jane Doe',
+        age: 25,
+        complaint: 'Cough',
+        phoneNumber: '081',
+        queueNumber: 2,
+        queueDate: testDate,
+      );
+
+      final uuidPattern = RegExp(
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      );
+      expect(uuidPattern.hasMatch(testPatient.id), isTrue);
+      expect(testPatient.id, isNot(equals(second.id)));
+    });
+
     test('toJson and fromJson are symmetric', () {
       final json = testPatient.toJson();
       final restored = Patient.fromJson(json);
