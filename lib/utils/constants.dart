@@ -13,9 +13,7 @@ const String timeFormatDisplay = 'HH:mm';
 
 // App constants
 const String appName = 'Dashboard Pasien';
-const String queueDateKey = 'current_queue_date';
 const String cachedQueuePrefix = 'cached_queue_';
-const String cachedPatientsPrefix = 'cached_patients_';
 
 // Queue statuses
 const List<String> queueStatuses = ['waiting', 'called', 'served', 'cancelled'];

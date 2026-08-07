@@ -52,11 +52,6 @@ class DailyQueue {
   /// Check if queue is empty
   bool get isEmpty => patients.isEmpty;
 
-  /// Get next queue number and increment
-  int getAndIncrementQueueNumber() {
-    return nextQueueNumber;
-  }
-
   /// Add a patient to the queue
   DailyQueue addPatient(Patient patient) {
     return DailyQueue(

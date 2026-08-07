@@ -110,7 +110,9 @@ class ApiService {
   /// Handle HTTP response
   dynamic _handleResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (response.body.isEmpty) return null;
+      if (response.body.isEmpty) {
+        throw ApiException(statusCode: 0, message: 'Respons API kosong');
+      }
       return jsonDecode(response.body);
     }
     throw ApiException(

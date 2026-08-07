@@ -1,31 +1,9 @@
-import 'dart:async';
-import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:dashboard_pasien/services/api_service.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
 
-// Mock HTTP client for testing
-class MockClient extends http.BaseClient {
-  final Map<String, dynamic> Function(http.BaseRequest) _handler;
-
-  MockClient(this._handler);
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final responseData = _handler(request);
-    final statusCode = responseData['statusCode'] as int? ?? 200;
-    final body =
-        responseData['body'] as String? ?? jsonEncode(responseData['data']);
-
-    return http.StreamedResponse(
-      Stream.fromIterable([utf8.encode(body)]),
-      statusCode,
-      headers: {'content-type': 'application/json'},
-    );
-  }
-}
+import 'helpers/mock_client.dart';
 
 void main() {
   group('ApiService', () {
@@ -56,7 +34,7 @@ void main() {
 
         final client = MockClient((request) {
           expect(request.method, equals('GET'));
-          expect(request.url.path, endsWith(''));
+          expect(request.url.path, endsWith('/api/queue'));
           expect(request.url.queryParameters['date'], equals('2024-01-15'));
           return {'statusCode': 200, 'data': queueWithPatient.toJson()};
         });
@@ -72,6 +50,19 @@ void main() {
       test('throws ApiException on 404', () async {
         final client = MockClient((request) {
           return {'statusCode': 404, 'body': 'Not Found'};
+        });
+
+        apiService = ApiService(baseUrl: baseUrl, client: client);
+
+        expect(
+          () => apiService.getQueue(testDate),
+          throwsA(isA<ApiException>()),
+        );
+      });
+
+      test('throws ApiException on 2xx with empty body', () async {
+        final client = MockClient((request) {
+          return {'statusCode': 200, 'body': ''};
         });
 
         apiService = ApiService(baseUrl: baseUrl, client: client);
@@ -99,7 +90,7 @@ void main() {
 
         final client = MockClient((request) {
           expect(request.method, equals('POST'));
-          expect(request.url.path, endsWith(''));
+          expect(request.url.path, endsWith('/api/patients'));
           return {'statusCode': 200, 'data': patient.toJson()};
         });
 
@@ -128,7 +119,7 @@ void main() {
 
         final client = MockClient((request) {
           expect(request.method, equals('PUT'));
-          expect(request.url.path, endsWith(''));
+          expect(request.url.path, endsWith('/api/patients/patient-1/status'));
           return {'statusCode': 200, 'data': updatedPatient.toJson()};
         });
 
@@ -149,7 +140,7 @@ void main() {
 
         final client = MockClient((request) {
           expect(request.method, equals('GET'));
-          expect(request.url.path, endsWith(''));
+          expect(request.url.path, endsWith('/api/history'));
           return {
             'statusCode': 200,
             'data': [queue1.toJson(), queue2.toJson()],

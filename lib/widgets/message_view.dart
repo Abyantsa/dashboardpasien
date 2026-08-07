@@ -6,6 +6,7 @@ class MessageView extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? actionLabel;
+  final IconData actionIcon;
   final VoidCallback? onAction;
 
   const MessageView({
@@ -14,6 +15,7 @@ class MessageView extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.actionLabel,
+    this.actionIcon = Icons.refresh,
     this.onAction,
   });
 
@@ -44,7 +46,7 @@ class MessageView extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.refresh),
+                icon: Icon(actionIcon),
                 label: Text(actionLabel!),
               ),
             ],
