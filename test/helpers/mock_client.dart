@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 /// - `statusCode`: int (default 200)
 /// - `data`: value encoded as JSON body
 /// - `body`: raw string body (overrides data)
+/// - `headers`: extra response headers (e.g. `location`)
 /// - `throw`: an Object to throw (simulates network failure)
 /// - `delay`: a [Duration] to wait before responding
 class MockClient extends http.BaseClient {
@@ -28,10 +29,11 @@ class MockClient extends http.BaseClient {
     final statusCode = responseData['statusCode'] as int? ?? 200;
     final body =
         responseData['body'] as String? ?? jsonEncode(responseData['data']);
+    final extraHeaders = responseData['headers'] as Map<String, String>? ?? {};
     return http.StreamedResponse(
       Stream.fromIterable([utf8.encode(body)]),
       statusCode,
-      headers: {'content-type': 'application/json'},
+      headers: {'content-type': 'application/json', ...extraHeaders},
     );
   }
 }

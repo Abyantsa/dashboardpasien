@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/services/redirect_preserving_client.dart';
 import 'package:dashboard_pasien/utils/date_utils.dart';
 
 /// API Service for communicating with Google Apps Script backend
@@ -14,7 +15,7 @@ class ApiService {
     required this.baseUrl,
     http.Client? client,
     this.timeout = const Duration(seconds: 30),
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? buildApiClient();
 
   /// Get today's queue
   Future<DailyQueue> getQueue(DateTime date) async {
