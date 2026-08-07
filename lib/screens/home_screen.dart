@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/providers/queue_provider.dart';
 import 'package:dashboard_pasien/screens/add_patient_screen.dart';
 import 'package:dashboard_pasien/screens/patient_detail_screen.dart';
+import 'package:dashboard_pasien/screens/queue_history_screen.dart';
 import 'package:dashboard_pasien/widgets/patient_card.dart';
 import 'package:dashboard_pasien/utils/constants.dart';
 import 'package:dashboard_pasien/utils/date_utils.dart';
@@ -57,6 +58,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Riwayat',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const QueueHistoryScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.calendar_today),
             tooltip: 'Pilih tanggal',
