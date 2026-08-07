@@ -11,6 +11,10 @@ import 'package:dashboard_pasien/utils/constants.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  assert(
+    apiBaseUrl.isNotEmpty,
+    'Set API_BASE_URL via --dart-define=API_BASE_URL=... saat build',
+  );
   await initializeDateFormatting('id_ID', null);
 
   final storage = await StorageService.create();

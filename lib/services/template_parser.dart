@@ -30,6 +30,18 @@ class TemplateParser {
   /// Delimiters separating key-value pairs
   static const List<String> _delimiters = [',', '\n', '|', ';'];
 
+  /// Matches a known field label at the start of a segment.
+  static final RegExp _labelStart = RegExp(
+    _labelPattern(),
+    caseSensitive: false,
+  );
+
+  static String _labelPattern() {
+    final labels = templateFieldMap.keys.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    return '^\\s*(?:${labels.join('|')})\\s*:';
+  }
+
   /// Parses a text template into structured patient data
   ///
   /// Accepts delimiters: comma, newline, pipe, semicolon.
@@ -42,15 +54,19 @@ class TemplateParser {
 
     final fields = _splitFields(input);
     final values = <String, String>{};
+    final errors = <String>[];
 
     for (final field in fields) {
       final match = _parseField(field);
       if (match != null) {
-        values[match.$1] = match.$2;
+        if (values.containsKey(match.$1)) {
+          errors.add('Field "${_labelFor(match.$1)}" diisi lebih dari sekali');
+        } else {
+          values[match.$1] = match.$2;
+        }
       }
     }
 
-    final errors = <String>[];
     final name = values['name'];
     final ageStr = values['age'];
     final complaint = values['complaint'];
@@ -72,6 +88,8 @@ class TemplateParser {
         errors.add('Field "Umur" harus berupa angka');
       } else if (parsedAge <= 0) {
         errors.add('Field "Umur" harus lebih dari 0');
+      } else if (parsedAge > 120) {
+        errors.add('Field "Umur" tidak masuk akal');
       } else {
         age = parsedAge;
       }
@@ -92,27 +110,45 @@ class TemplateParser {
     );
   }
 
-  /// Splits raw input into individual field segments
+  static String _labelFor(String normalized) {
+    for (final entry in templateFieldMap.entries) {
+      if (entry.value == normalized) return entry.key;
+    }
+    return normalized;
+  }
+
+  /// Splits raw input into individual field segments.
+  ///
+  /// A delimiter only starts a new segment when the following text begins with
+  /// a known field label, so delimiters inside a value (e.g. a complaint with
+  /// commas) are kept.
   static List<String> _splitFields(String input) {
+    final normalized = input.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final fields = <String>[];
-    var current = StringBuffer();
-    for (var i = 0; i < input.length; i++) {
-      final char = input[i];
-      final isDelimiter = _delimiters.contains(char);
-      if (isDelimiter) {
-        if (current.toString().trim().isNotEmpty) {
-          fields.add(current.toString().trim());
+    final buffer = StringBuffer();
+    for (var i = 0; i < normalized.length; i++) {
+      final char = normalized[i];
+      if (_delimiters.contains(char)) {
+        final rest = normalized.substring(i + 1);
+        if (_labelStart.hasMatch(rest)) {
+          _flush(buffer, fields);
+        } else {
+          buffer.write(char);
         }
-        current.clear();
       } else {
-        current.write(char);
+        buffer.write(char);
       }
     }
-    final last = current.toString().trim();
-    if (last.isNotEmpty) {
-      fields.add(last);
-    }
+    _flush(buffer, fields);
     return fields;
+  }
+
+  static void _flush(StringBuffer buffer, List<String> fields) {
+    final text = buffer.toString().trim();
+    buffer.clear();
+    if (text.isNotEmpty) {
+      fields.add(text);
+    }
   }
 
   /// Parses a single "Key: Value" segment into a normalized (key, value) tuple

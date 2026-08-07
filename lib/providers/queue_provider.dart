@@ -17,6 +17,7 @@ class QueueProvider extends ChangeNotifier {
   DailyQueue? _queue;
   bool _isLoading = false;
   String? _error;
+  int _loadToken = 0;
 
   DateTime get currentDate => _currentDate;
 
@@ -30,16 +31,27 @@ class QueueProvider extends ChangeNotifier {
   int get nextQueueNumber => _queue?.nextQueueNumber ?? 1;
 
   /// Loads the queue for [date], falling back to the local cache offline.
+  ///
+  /// A token guards against out-of-order responses when the date is changed
+  /// while a request is still in flight: stale responses are discarded.
   Future<void> loadQueue(DateTime date) async {
+    final switchingDate = !AppDateUtils.isSameDay(date, _currentDate);
     _currentDate = AppDateUtils.startOfDay(date);
+    final token = ++_loadToken;
+    if (switchingDate) {
+      _queue = null;
+    }
     _isLoading = true;
     _error = null;
     notifyListeners();
     try {
-      _queue = await _api.getQueue(date);
-      await _storage.saveQueue(_queue!);
+      final queue = await _api.getQueue(date);
+      if (token != _loadToken) return;
+      _queue = queue;
+      await _storage.saveQueue(queue);
     } catch (_) {
       final cached = await _storage.loadQueue(date);
+      if (token != _loadToken) return;
       if (cached != null) {
         _queue = cached;
       } else {

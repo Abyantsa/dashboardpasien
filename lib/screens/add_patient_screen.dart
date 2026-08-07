@@ -18,6 +18,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   static const _template = 1;
 
   int _selectedIndex = _manual;
+  bool _submitting = false;
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -45,40 +46,56 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   }
 
   Future<void> _submit() async {
-    final bool valid;
-    final ParsedPatientData? templateData;
+    if (_submitting) return;
+    _submitting = true;
+    try {
+      final bool valid;
+      final ParsedPatientData? templateData;
 
-    if (_selectedIndex == _manual) {
-      valid = _formKey.currentState!.validate();
-      templateData = null;
-    } else {
-      if (_parseResult == null) {
-        _parseTemplate();
+      if (_selectedIndex == _manual) {
+        valid = _formKey.currentState!.validate();
+        templateData = null;
+      } else {
+        if (_parseResult == null) {
+          _parseTemplate();
+        }
+        valid = _parseResult?.success ?? false;
+        templateData = _parseResult?.data;
+      }
+
+      if (!valid) return;
+
+      final queueProvider = context.read<QueueProvider>();
+      final patientProvider = context.read<PatientProvider>();
+
+      if (queueProvider.queue == null) {
+        _showMessage('Antrian belum dimuat. Silakan muat ulang halaman.');
         return;
       }
-      valid = _parseResult!.success;
-      templateData = _parseResult!.data;
+
+      final patient = Patient.create(
+        name: templateData?.name ?? _nameController.text.trim(),
+        age: templateData?.age ?? int.parse(_ageController.text.trim()),
+        complaint: templateData?.complaint ?? _complaintController.text.trim(),
+        phoneNumber: templateData?.phoneNumber ?? _phoneController.text.trim(),
+        queueNumber: queueProvider.nextQueueNumber,
+        queueDate: queueProvider.currentDate,
+      );
+
+      final created = await patientProvider.addPatient(patient);
+      await queueProvider.addPatientToQueue(created);
+
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } finally {
+      _submitting = false;
     }
+  }
 
-    if (!valid) return;
-
-    final queueProvider = context.read<QueueProvider>();
-    final patientProvider = context.read<PatientProvider>();
-
-    final patient = Patient.create(
-      name: templateData?.name ?? _nameController.text.trim(),
-      age: templateData?.age ?? int.parse(_ageController.text.trim()),
-      complaint: templateData?.complaint ?? _complaintController.text.trim(),
-      phoneNumber: templateData?.phoneNumber ?? _phoneController.text.trim(),
-      queueNumber: queueProvider.nextQueueNumber,
-      queueDate: queueProvider.currentDate,
-    );
-
-    final created = await patientProvider.addPatient(patient);
-    await queueProvider.addPatientToQueue(created);
-
-    if (!mounted) return;
-    Navigator.of(context).pop();
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -155,7 +172,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 final v = value?.trim() ?? '';
                 if (v.isEmpty) return 'Umur wajib diisi';
                 final age = int.tryParse(v);
-                if (age == null || age <= 0) return 'Umur harus berupa angka';
+                if (age == null || age <= 0) {
+                  return 'Umur harus berupa angka';
+                }
+                if (age > 120) return 'Umur tidak masuk akal';
                 return null;
               },
             ),

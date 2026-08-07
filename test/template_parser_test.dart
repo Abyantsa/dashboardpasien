@@ -84,21 +84,21 @@ void main() {
 
         expect(result.success, isFalse);
         expect(result.data, isNull);
-        expect(result.errors.any((e) => e.toLowerCase().contains('')), isTrue);
+        expect(result.errors.any((e) => e.contains('Nama')), isTrue);
       });
 
       test('fails when required field umur is missing', () {
         final result = TemplateParser.parse('Nama: John, Keluhan: Demam');
 
         expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.toLowerCase().contains('')), isTrue);
+        expect(result.errors.any((e) => e.contains('Umur')), isTrue);
       });
 
       test('fails when required field keluhan is missing', () {
         final result = TemplateParser.parse('Nama: John, Umur: 25');
 
         expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.toLowerCase().contains('')), isTrue);
+        expect(result.errors.any((e) => e.contains('Keluhan')), isTrue);
       });
 
       test('fails when umur is not a number', () {
@@ -107,7 +107,7 @@ void main() {
         );
 
         expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.toLowerCase().contains('')), isTrue);
+        expect(result.errors.any((e) => e.contains('angka')), isTrue);
       });
 
       test('fails when umur is negative or zero', () {
@@ -146,6 +146,57 @@ void main() {
 
         expect(result.success, isTrue);
         expect(result.data!.name, equals('John'));
+      });
+
+      test('keeps delimiters inside a value when no label follows', () {
+        final result = TemplateParser.parse(
+          'Nama: John, Umur: 25, Keluhan: Demam, batuk, pilek',
+        );
+
+        expect(result.success, isTrue);
+        expect(result.data!.complaint, equals('Demam, batuk, pilek'));
+      });
+
+      test('keeps semicolon inside a value when no label follows', () {
+        final result = TemplateParser.parse(
+          'Nama: John; Umur: 25; Keluhan: Demam; batuk',
+        );
+
+        expect(result.success, isTrue);
+        expect(result.data!.complaint, equals('Demam; batuk'));
+      });
+
+      test('fails when umur exceeds 120', () {
+        final result = TemplateParser.parse(
+          'Nama: John, Umur: 200, Keluhan: Demam',
+        );
+
+        expect(result.success, isFalse);
+        expect(
+          result.errors.any((e) => e.contains('tidak masuk akal')),
+          isTrue,
+        );
+      });
+
+      test('reports duplicate fields', () {
+        final result = TemplateParser.parse(
+          'Nama: John, Nama: Budi, Umur: 25, Keluhan: Demam',
+        );
+
+        expect(result.success, isFalse);
+        expect(
+          result.errors.any((e) => e.contains('lebih dari sekali')),
+          isTrue,
+        );
+      });
+
+      test('parses no-hp/wa alias with forward slash label', () {
+        final result = TemplateParser.parse(
+          'Nama: John, Umur: 25, Keluhan: Demam, No HP/WA: 08123456789',
+        );
+
+        expect(result.success, isTrue);
+        expect(result.data!.phoneNumber, equals('08123456789'));
       });
     });
   });

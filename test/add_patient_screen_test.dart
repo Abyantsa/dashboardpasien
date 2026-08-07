@@ -180,4 +180,95 @@ void main() {
     expect(queueProvider.queue!.patientCount, equals(1));
     expect(queueProvider.queue!.patients.first.name, equals('Dewi Lestari'));
   });
+
+  testWidgets('manual form rejects age above 120', (tester) async {
+    await pumpScreen(tester, makePatientProvider());
+
+    await fillManualForm(tester, age: '200');
+    await tester.tap(find.byKey(const ValueKey('submitButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Umur tidak masuk akal'), findsOneWidget);
+    expect(find.byType(AddPatientScreen), findsOneWidget);
+  });
+
+  testWidgets('blocks submit with a message when queue is not loaded', (
+    tester,
+  ) async {
+    final unloadedQueue = QueueProvider(
+      api: ApiService(
+        baseUrl: 'https://script.google.com/macros/s/test/exec',
+        client: MockClient(
+          (request) => {'throw': http.ClientException('offline')},
+        ),
+      ),
+      storage: storage,
+    );
+
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: unloadedQueue,
+        patientProvider: makePatientProvider(),
+        child: const AddPatientScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await fillManualForm(tester);
+    await tester.tap(find.byKey(const ValueKey('submitButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Antrian belum dimuat. Silakan muat ulang halaman.'),
+      findsOneWidget,
+    );
+    expect(find.byType(AddPatientScreen), findsOneWidget);
+  });
+
+  testWidgets('double tap on submit only creates one patient', (tester) async {
+    final delayedPatientProvider = PatientProvider(
+      api: ApiService(
+        baseUrl: 'https://script.google.com/macros/s/test/exec',
+        client: MockClient((request) {
+          if (request.method == 'POST') {
+            return {
+              'data': jsonDecode((request as http.Request).body),
+              'delay': const Duration(milliseconds: 100),
+            };
+          }
+          return {'throw': http.ClientException('unexpected')};
+        }),
+      ),
+      storage: storage,
+    );
+    await pumpScreen(tester, delayedPatientProvider);
+
+    await fillManualForm(tester);
+    await tester.tap(find.byKey(const ValueKey('submitButton')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('submitButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddPatientScreen), findsNothing);
+    expect(queueProvider.queue!.patientCount, equals(1));
+  });
+
+  testWidgets('template submit parses inline and proceeds without parse tap', (
+    tester,
+  ) async {
+    await pumpScreen(tester, makePatientProvider());
+
+    await tester.tap(find.text('Template Teks'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('templateField')),
+      'Nama: Rina, Umur: 22, Keluhan: Pusing',
+    );
+    await tester.tap(find.byKey(const ValueKey('submitButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddPatientScreen), findsNothing);
+    expect(queueProvider.queue!.patients.first.name, equals('Rina'));
+  });
 }

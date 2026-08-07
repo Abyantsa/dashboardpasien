@@ -6,6 +6,7 @@ import 'package:dashboard_pasien/services/storage_service.dart';
 import 'package:dashboard_pasien/providers/queue_provider.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/utils/date_utils.dart';
 
 import 'helpers/mock_client.dart';
 
@@ -112,6 +113,38 @@ void main() {
         final future = provider.loadQueue(testDate);
         expect(provider.isLoading, isTrue);
         await future;
+        expect(provider.isLoading, isFalse);
+      });
+
+      test('discards stale responses when date changes mid-flight', () async {
+        final dayA = DateTime(2024, 1, 14);
+        final queueA = DailyQueue.empty(dayA).addPatient(makePatient('a'));
+        final dayB = DateTime(2024, 1, 15);
+        final queueB = DailyQueue.empty(dayB).addPatient(makePatient('b'));
+
+        final client = MockClient((request) {
+          requests.add(request);
+          final date = AppDateUtils.parseFromApi(
+            request.url.queryParameters['date']!,
+          );
+          if (date == dayA) {
+            return {
+              'data': queueA.toJson(),
+              'delay': const Duration(milliseconds: 50),
+            };
+          }
+          return {'data': queueB.toJson()};
+        });
+        final provider = buildProvider(client: client);
+
+        final slowLoad = provider.loadQueue(dayA);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await provider.loadQueue(dayB);
+        await slowLoad;
+
+        expect(provider.currentDate, equals(dayB));
+        expect(provider.queue, isNotNull);
+        expect(provider.queue!.date, equals(dayB));
         expect(provider.isLoading, isFalse);
       });
     });
