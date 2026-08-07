@@ -29,8 +29,10 @@ class _QueueHistoryScreenState extends State<QueueHistoryScreen> {
     try {
       final to = AppDateUtils.today();
       final from = to.subtract(const Duration(days: 6));
-      final queues =
-          await context.read<QueueProvider>().loadHistory(from: from, to: to);
+      final queues = await context.read<QueueProvider>().loadHistory(
+        from: from,
+        to: to,
+      );
       if (!mounted) return;
       setState(() {
         _queues = queues;

@@ -4,8 +4,14 @@ import 'constants.dart';
 /// Date utility functions for the app
 class AppDateUtils {
   static final DateFormat _apiFormat = DateFormat(dateFormatApi);
-  static final DateFormat _displayFormat = DateFormat(dateFormatDisplay, 'id_ID');
-  static final DateFormat _displayShortFormat = DateFormat(dateFormatDisplayShort, 'id_ID');
+  static final DateFormat _displayFormat = DateFormat(
+    dateFormatDisplay,
+    'id_ID',
+  );
+  static final DateFormat _displayShortFormat = DateFormat(
+    dateFormatDisplayShort,
+    'id_ID',
+  );
   static final DateFormat _timeFormat = DateFormat(timeFormatDisplay);
 
   /// Format date for API (yyyy-MM-dd)

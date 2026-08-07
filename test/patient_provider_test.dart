@@ -105,7 +105,10 @@ void main() {
         expect(provider.pendingCount, equals(1));
         expect(provider.pendingUpdates, hasLength(1));
         expect(provider.pendingUpdates.first.id, equals('p1'));
-        expect(provider.pendingUpdates.first.status, equals(QueueStatus.served));
+        expect(
+          provider.pendingUpdates.first.status,
+          equals(QueueStatus.served),
+        );
       });
     });
 
@@ -114,7 +117,9 @@ void main() {
         final client = MockClient((request) {
           requests.add(request);
           if (request.url.path.endsWith('/api/sync')) {
-            return {'data': {'ok': true}};
+            return {
+              'data': {'ok': true},
+            };
           }
           return {'throw': http.ClientException('network down')};
         });
@@ -138,7 +143,9 @@ void main() {
       test('records last sync timestamp after successful sync', () async {
         final client = MockClient((request) {
           requests.add(request);
-          return {'data': {'ok': true}};
+          return {
+            'data': {'ok': true},
+          };
         });
         final provider = buildProvider(client: client);
 
@@ -153,7 +160,9 @@ void main() {
         final client = MockClient((request) {
           requests.add(request);
           if (request.url.path.endsWith('/api/sync')) {
-            return {'data': {'ok': true}};
+            return {
+              'data': {'ok': true},
+            };
           }
           return {'throw': http.ClientException('network down')};
         });

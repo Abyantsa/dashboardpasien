@@ -15,11 +15,7 @@ class DailyQueue {
 
   /// Create empty queue for a date
   factory DailyQueue.empty(DateTime date) {
-    return DailyQueue(
-      date: date,
-      patients: [],
-      nextQueueNumber: 1,
-    );
+    return DailyQueue(date: date, patients: [], nextQueueNumber: 1);
   }
 
   /// Create from JSON
@@ -46,10 +42,12 @@ class DailyQueue {
   int get patientCount => patients.length;
 
   /// Get waiting patients count
-  int get waitingCount => patients.where((p) => p.status == QueueStatus.waiting).length;
+  int get waitingCount =>
+      patients.where((p) => p.status == QueueStatus.waiting).length;
 
   /// Get served patients count
-  int get servedCount => patients.where((p) => p.status == QueueStatus.served).length;
+  int get servedCount =>
+      patients.where((p) => p.status == QueueStatus.served).length;
 
   /// Check if queue is empty
   bool get isEmpty => patients.isEmpty;
@@ -72,7 +70,9 @@ class DailyQueue {
   DailyQueue updatePatient(Patient updatedPatient) {
     return DailyQueue(
       date: date,
-      patients: patients.map((p) => p.id == updatedPatient.id ? updatedPatient : p).toList(),
+      patients: patients
+          .map((p) => p.id == updatedPatient.id ? updatedPatient : p)
+          .toList(),
       nextQueueNumber: nextQueueNumber,
     );
   }

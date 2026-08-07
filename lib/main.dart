@@ -18,10 +18,12 @@ Future<void> main() async {
   final queueProvider = QueueProvider(api: api, storage: storage);
   final patientProvider = PatientProvider(api: api, storage: storage);
 
-  runApp(DashboardPasienApp(
-    queueProvider: queueProvider,
-    patientProvider: patientProvider,
-  ));
+  runApp(
+    DashboardPasienApp(
+      queueProvider: queueProvider,
+      patientProvider: patientProvider,
+    ),
+  );
 }
 
 class DashboardPasienApp extends StatelessWidget {

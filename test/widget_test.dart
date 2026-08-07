@@ -16,7 +16,9 @@ void main() {
     await initializeDateFormatting('id_ID', null);
   });
 
-  testWidgets('app boots and shows home screen title', (WidgetTester tester) async {
+  testWidgets('app boots and shows home screen title', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final storage = await StorageService.create();
     final today = DateTime(2024, 1, 15);
@@ -28,10 +30,12 @@ void main() {
       client: client,
     );
 
-    await tester.pumpWidget(DashboardPasienApp(
-      queueProvider: QueueProvider(api: api, storage: storage),
-      patientProvider: PatientProvider(api: api, storage: storage),
-    ));
+    await tester.pumpWidget(
+      DashboardPasienApp(
+        queueProvider: QueueProvider(api: api, storage: storage),
+        patientProvider: PatientProvider(api: api, storage: storage),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(appName), findsOneWidget);

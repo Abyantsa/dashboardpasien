@@ -1,6 +1,9 @@
 // API Configuration
 // Set via --dart-define=API_BASE_URL=https://script.google.com/macros/s/DEPLOYMENT_ID/exec
-const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+const String apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: '',
+);
 
 // Date format constants
 const String dateFormatApi = 'yyyy-MM-dd';

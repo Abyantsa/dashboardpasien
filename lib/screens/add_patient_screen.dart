@@ -137,8 +137,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 border: OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.next,
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty) ? 'Nama wajib diisi' : null,
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? 'Nama wajib diisi'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -168,8 +169,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               ),
               maxLines: 2,
               textInputAction: TextInputAction.newline,
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty) ? 'Keluhan wajib diisi' : null,
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? 'Keluhan wajib diisi'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -227,7 +229,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Data terdeteksi:', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                'Data terdeteksi:',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               _previewRow('Nama', data.name),
               _previewRow('Umur', '${data.age}'),
@@ -246,8 +251,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Perbaiki data berikut:',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Perbaiki data berikut:',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             for (final error in result.errors)
               Padding(
@@ -268,7 +275,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         children: [
           SizedBox(
             width: 72,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           Expanded(child: Text(value)),
         ],

@@ -3,8 +3,8 @@ import 'package:dashboard_pasien/utils/date_utils.dart';
 /// Queue status enum
 enum QueueStatus {
   waiting('waiting', 'Menunggu', 0xFFFFC107), // Amber
-  called('called', 'Dipanggil', 0xFF2196F3),  // Blue
-  served('served', 'Dilayani', 0xFF4CAF50),   // Green
+  called('called', 'Dipanggil', 0xFF2196F3), // Blue
+  served('served', 'Dilayani', 0xFF4CAF50), // Green
   cancelled('cancelled', 'Batal', 0xFFF44336); // Red
 
   const QueueStatus(this.value, this.label, this.colorValue);

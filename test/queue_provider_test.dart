@@ -30,7 +30,11 @@ void main() {
       requests = [];
     });
 
-    Patient makePatient(String id, {int queueNumber = 1, QueueStatus status = QueueStatus.waiting}) {
+    Patient makePatient(
+      String id, {
+      int queueNumber = 1,
+      QueueStatus status = QueueStatus.waiting,
+    }) {
       return Patient(
         id: id,
         name: 'John Doe',
@@ -202,7 +206,10 @@ void main() {
         await provider.loadQueue(testDate);
         await provider.applyStatusChange('p1', QueueStatus.served);
 
-        expect(provider.queue!.patients.first.status, equals(QueueStatus.served));
+        expect(
+          provider.queue!.patients.first.status,
+          equals(QueueStatus.served),
+        );
 
         final cached = await storage.loadQueue(testDate);
         expect(cached!.patients.first.status, equals(QueueStatus.served));
@@ -218,7 +225,10 @@ void main() {
         await provider.loadQueue(testDate);
         await provider.applyStatusChange('unknown-id', QueueStatus.served);
 
-        expect(provider.queue!.patients.first.status, equals(QueueStatus.waiting));
+        expect(
+          provider.queue!.patients.first.status,
+          equals(QueueStatus.waiting),
+        );
       });
     });
   });

@@ -80,7 +80,9 @@ class QueueProvider extends ChangeNotifier {
     if (queue == null) return;
     final index = queue.patients.indexWhere((p) => p.id == id);
     if (index == -1) return;
-    _queue = queue.updatePatient(queue.patients[index].copyWith(status: status));
+    _queue = queue.updatePatient(
+      queue.patients[index].copyWith(status: status),
+    );
     notifyListeners();
     await _storage.saveQueue(_queue!);
   }

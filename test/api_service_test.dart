@@ -16,7 +16,8 @@ class MockClient extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final responseData = _handler(request);
     final statusCode = responseData['statusCode'] as int? ?? 200;
-    final body = responseData['body'] as String? ?? jsonEncode(responseData['data']);
+    final body =
+        responseData['body'] as String? ?? jsonEncode(responseData['data']);
 
     return http.StreamedResponse(
       Stream.fromIterable([utf8.encode(body)]),
@@ -57,10 +58,7 @@ void main() {
           expect(request.method, equals('GET'));
           expect(request.url.path, endsWith(''));
           expect(request.url.queryParameters['date'], equals('2024-01-15'));
-          return {
-            'statusCode': 200,
-            'data': queueWithPatient.toJson(),
-          };
+          return {'statusCode': 200, 'data': queueWithPatient.toJson()};
         });
 
         apiService = ApiService(baseUrl: baseUrl, client: client);
@@ -102,10 +100,7 @@ void main() {
         final client = MockClient((request) {
           expect(request.method, equals('POST'));
           expect(request.url.path, endsWith(''));
-          return {
-            'statusCode': 200,
-            'data': patient.toJson(),
-          };
+          return {'statusCode': 200, 'data': patient.toJson()};
         });
 
         apiService = ApiService(baseUrl: baseUrl, client: client);
@@ -134,14 +129,14 @@ void main() {
         final client = MockClient((request) {
           expect(request.method, equals('PUT'));
           expect(request.url.path, endsWith(''));
-          return {
-            'statusCode': 200,
-            'data': updatedPatient.toJson(),
-          };
+          return {'statusCode': 200, 'data': updatedPatient.toJson()};
         });
 
         apiService = ApiService(baseUrl: baseUrl, client: client);
-        final result = await apiService.updatePatientStatus('patient-1', QueueStatus.called);
+        final result = await apiService.updatePatientStatus(
+          'patient-1',
+          QueueStatus.called,
+        );
 
         expect(result.status, equals(QueueStatus.called));
       });

@@ -46,9 +46,7 @@ void main() {
   Future<void> pumpScreen(WidgetTester tester, Patient patient) async {
     final client = MockClient((request) {
       if (request.url.path.endsWith('/api/queue')) {
-        return {
-          'data': DailyQueue.empty(today).addPatient(patient).toJson(),
-        };
+        return {'data': DailyQueue.empty(today).addPatient(patient).toJson()};
       }
       if (request.method == 'PUT') {
         return {'data': jsonDecode((request as http.Request).body)};
@@ -63,11 +61,13 @@ void main() {
     await queueProvider.loadQueue(today);
     final patientProvider = PatientProvider(api: api, storage: storage);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: queueProvider,
-      patientProvider: patientProvider,
-      child: PatientDetailScreen(patient: patient),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: queueProvider,
+        patientProvider: patientProvider,
+        child: PatientDetailScreen(patient: patient),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -81,7 +81,9 @@ void main() {
     expect(find.text('3'), findsOneWidget); // queue number
   });
 
-  testWidgets('shows current status and call/skip actions when waiting', (tester) async {
+  testWidgets('shows current status and call/skip actions when waiting', (
+    tester,
+  ) async {
     await pumpScreen(tester, makePatient());
 
     expect(find.text('Menunggu'), findsOneWidget);
@@ -98,7 +100,10 @@ void main() {
 
     expect(find.text('Dipanggil'), findsOneWidget);
     expect(find.text('Layani'), findsOneWidget);
-    expect(queueProvider.queue!.patients.first.status, equals(QueueStatus.called));
+    expect(
+      queueProvider.queue!.patients.first.status,
+      equals(QueueStatus.called),
+    );
   });
 
   testWidgets('tapping Batal updates status to cancelled', (tester) async {
@@ -108,11 +113,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Batal'), findsOneWidget); // status label
-    expect(queueProvider.queue!.patients.first.status, equals(QueueStatus.cancelled));
+    expect(
+      queueProvider.queue!.patients.first.status,
+      equals(QueueStatus.cancelled),
+    );
     expect(find.text('Panggil'), findsNothing);
   });
 
-  testWidgets('served patient shows served status without actions', (tester) async {
+  testWidgets('served patient shows served status without actions', (
+    tester,
+  ) async {
     await pumpScreen(tester, makePatient(status: QueueStatus.served));
 
     expect(find.text('Dilayani'), findsOneWidget);

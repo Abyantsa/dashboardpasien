@@ -14,13 +14,13 @@ class ApiService {
     required this.baseUrl,
     http.Client? client,
     this.timeout = const Duration(seconds: 30),
-  })  : _client = client ?? http.Client();
+  }) : _client = client ?? http.Client();
 
   /// Get today's queue
   Future<DailyQueue> getQueue(DateTime date) async {
-    final uri = Uri.parse('$baseUrl/api/queue').replace(
-      queryParameters: {'date': AppDateUtils.formatForApi(date)},
-    );
+    final uri = Uri.parse(
+      '$baseUrl/api/queue',
+    ).replace(queryParameters: {'date': AppDateUtils.formatForApi(date)});
     final response = await _get(uri);
     return DailyQueue.fromJson(response);
   }
@@ -71,7 +71,9 @@ class ApiService {
     final uri = Uri.parse('$baseUrl/api/sync');
     final body = {
       'create': patientsToCreate.map((p) => p.toJson()).toList(),
-      'update': statusUpdates.map((u) => {'id': u.id, 'status': u.status}).toList(),
+      'update': statusUpdates
+          .map((u) => {'id': u.id, 'status': u.status})
+          .toList(),
     };
     return await _post(uri, body);
   }
@@ -100,9 +102,9 @@ class ApiService {
 
   /// Default headers
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
 
   /// Handle HTTP response
   dynamic _handleResponse(http.Response response) {
@@ -129,11 +131,7 @@ class ApiException implements Exception {
   final String message;
   final String? body;
 
-  ApiException({
-    required this.statusCode,
-    required this.message,
-    this.body,
-  });
+  ApiException({required this.statusCode, required this.message, this.body});
 
   @override
   String toString() => 'ApiException: $message (status: $statusCode)';

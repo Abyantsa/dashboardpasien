@@ -48,8 +48,9 @@ class StorageService {
 
   /// Clear all cached data
   Future<void> clear() async {
-    final keys = _prefs.getKeys().where((k) =>
-        k.startsWith(cachedQueuePrefix) || k == 'last_sync');
+    final keys = _prefs.getKeys().where(
+      (k) => k.startsWith(cachedQueuePrefix) || k == 'last_sync',
+    );
     for (final key in keys) {
       await _prefs.remove(key);
     }

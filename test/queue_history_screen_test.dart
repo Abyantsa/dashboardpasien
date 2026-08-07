@@ -66,24 +66,31 @@ void main() {
     return PatientProvider(
       api: ApiService(
         baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient((request) => {'data': {'ok': true}}),
+        client: MockClient(
+          (request) => {
+            'data': {'ok': true},
+          },
+        ),
       ),
       storage: storage,
     );
   }
 
   Future<void> pumpScreen(WidgetTester tester, QueueProvider qp) async {
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const QueueHistoryScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const QueueHistoryScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
   testWidgets('shows history days with patient counts', (tester) async {
-    final qToday = DailyQueue.empty(today)
-        .addPatient(makePatient('p1', name: 'Budi'));
+    final qToday = DailyQueue.empty(
+      today,
+    ).addPatient(makePatient('p1', name: 'Budi'));
     final qYesterday = DailyQueue.empty(yesterday);
     final qp = makeProvider(history: [qToday, qYesterday]);
 

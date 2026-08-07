@@ -26,7 +26,8 @@ class MockClient extends http.BaseClient {
       await Future<void>.delayed(delay);
     }
     final statusCode = responseData['statusCode'] as int? ?? 200;
-    final body = responseData['body'] as String? ?? jsonEncode(responseData['data']);
+    final body =
+        responseData['body'] as String? ?? jsonEncode(responseData['data']);
     return http.StreamedResponse(
       Stream.fromIterable([utf8.encode(body)]),
       statusCode,

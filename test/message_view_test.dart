@@ -22,7 +22,9 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('renders action button when provided and fires callback', (tester) async {
+  testWidgets('renders action button when provided and fires callback', (
+    tester,
+  ) async {
     var tapped = false;
     await tester.pumpWidget(
       MaterialApp(

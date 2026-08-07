@@ -9,7 +9,10 @@ void main() {
       expect(QueueStatus.fromString('waiting'), equals(QueueStatus.waiting));
       expect(QueueStatus.fromString('called'), equals(QueueStatus.called));
       expect(QueueStatus.fromString('served'), equals(QueueStatus.served));
-      expect(QueueStatus.fromString('cancelled'), equals(QueueStatus.cancelled));
+      expect(
+        QueueStatus.fromString('cancelled'),
+        equals(QueueStatus.cancelled),
+      );
       expect(QueueStatus.fromString('unknown'), equals(QueueStatus.waiting));
     });
 
@@ -82,7 +85,10 @@ void main() {
       final patient3 = testPatient.copyWith(id: 'different-id');
 
       expect(patient1, equals(testPatient)); // Same ID = equal
-      expect(patient2, equals(testPatient)); // Same ID = equal (copyWith preserves ID)
+      expect(
+        patient2,
+        equals(testPatient),
+      ); // Same ID = equal (copyWith preserves ID)
       expect(patient3, isNot(equals(testPatient))); // Different ID = not equal
     });
   });
@@ -181,7 +187,9 @@ void main() {
       var queue = DailyQueue.empty(testDate);
       queue = queue.addPatient(patient1);
       queue = queue.addPatient(patient2.copyWith(status: QueueStatus.served));
-      queue = queue.addPatient(patient1.copyWith(id: '3', status: QueueStatus.cancelled));
+      queue = queue.addPatient(
+        patient1.copyWith(id: '3', status: QueueStatus.cancelled),
+      );
 
       expect(queue.patientCount, equals(3));
       expect(queue.waitingCount, equals(1));

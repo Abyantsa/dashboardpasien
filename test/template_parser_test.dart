@@ -54,9 +54,7 @@ void main() {
       });
 
       test('accepts umur aliases and treats phone as optional', () {
-        final result = TemplateParser.parse(
-          'Nama: C, Umur: 33, Keluhan: Z',
-        );
+        final result = TemplateParser.parse('Nama: C, Umur: 33, Keluhan: Z');
 
         expect(result.success, isTrue);
         expect(result.data!.phoneNumber, isNull);

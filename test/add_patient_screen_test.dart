@@ -48,7 +48,9 @@ void main() {
         baseUrl: 'https://script.google.com/macros/s/test/exec',
         client: MockClient((request) {
           if (request.url.path.endsWith('/api/sync')) {
-            return {'data': {'ok': true}};
+            return {
+              'data': {'ok': true},
+            };
           }
           if (request.method == 'POST') {
             return {'data': jsonDecode((request as http.Request).body)};
@@ -61,11 +63,13 @@ void main() {
   }
 
   Future<void> pumpScreen(WidgetTester tester, PatientProvider pp) async {
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: queueProvider,
-      patientProvider: pp,
-      child: const AddPatientScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: queueProvider,
+        patientProvider: pp,
+        child: const AddPatientScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -78,7 +82,10 @@ void main() {
   }) async {
     await tester.enterText(find.byKey(const ValueKey('nameField')), name);
     await tester.enterText(find.byKey(const ValueKey('ageField')), age);
-    await tester.enterText(find.byKey(const ValueKey('complaintField')), complaint);
+    await tester.enterText(
+      find.byKey(const ValueKey('complaintField')),
+      complaint,
+    );
     await tester.enterText(find.byKey(const ValueKey('phoneField')), phone);
   }
 
@@ -115,7 +122,9 @@ void main() {
     expect(queueProvider.queue!.patients.first.age, equals(30));
   });
 
-  testWidgets('template tab shows parse preview for valid template', (tester) async {
+  testWidgets('template tab shows parse preview for valid template', (
+    tester,
+  ) async {
     await pumpScreen(tester, makePatientProvider());
 
     await tester.tap(find.text('Template Teks'));
@@ -149,7 +158,9 @@ void main() {
     expect(find.textContaining('Nama'), findsWidgets);
   });
 
-  testWidgets('template submit adds patient and pops the screen', (tester) async {
+  testWidgets('template submit adds patient and pops the screen', (
+    tester,
+  ) async {
     final pp = makePatientProvider();
     await pumpScreen(tester, pp);
 

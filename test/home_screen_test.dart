@@ -28,7 +28,11 @@ void main() {
     today = DateTime(2024, 1, 15);
   });
 
-  Patient makePatient(String id, {String name = 'John Doe', int queueNumber = 1}) {
+  Patient makePatient(
+    String id, {
+    String name = 'John Doe',
+    int queueNumber = 1,
+  }) {
     return Patient(
       id: id,
       name: name,
@@ -57,7 +61,11 @@ void main() {
   }
 
   PatientProvider makePatientProvider() {
-    final client = MockClient((request) => {'data': {'ok': true}});
+    final client = MockClient(
+      (request) => {
+        'data': {'ok': true},
+      },
+    );
     final api = ApiService(
       baseUrl: 'https://script.google.com/macros/s/test/exec',
       client: client,
@@ -71,11 +79,13 @@ void main() {
         .addPatient(makePatient('p2', name: 'Siti Aminah', queueNumber: 2));
     final qp = makeProvider(queue: queue);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Budi Santoso'), findsOneWidget);
@@ -86,11 +96,13 @@ void main() {
     final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
     final qp = makeProvider(queue: queue);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('1'), findsOneWidget); // queue number
@@ -100,11 +112,13 @@ void main() {
   testWidgets('shows empty state when queue is empty', (tester) async {
     final qp = makeProvider(queue: DailyQueue.empty(today));
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('kosong', findRichText: true), findsOneWidget);
@@ -113,11 +127,13 @@ void main() {
   testWidgets('shows error message when load fails', (tester) async {
     final qp = makeProvider(queue: null, fail: true);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Gagal', findRichText: true), findsWidgets);
@@ -128,19 +144,23 @@ void main() {
     final qp = QueueProvider(
       api: ApiService(
         baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient((request) => {
-              'data': queue.toJson(),
-              'delay': const Duration(milliseconds: 100),
-            }),
+        client: MockClient(
+          (request) => {
+            'data': queue.toJson(),
+            'delay': const Duration(milliseconds: 100),
+          },
+        ),
       ),
       storage: storage,
     );
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -151,11 +171,13 @@ void main() {
     final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
     final qp = makeProvider(queue: queue);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(FloatingActionButton));
@@ -174,11 +196,13 @@ void main() {
     final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
     final qp = makeProvider(queue: queue);
 
-    await tester.pumpWidget(wrapWithProviders(
-      queueProvider: qp,
-      patientProvider: makePatientProvider(),
-      child: const HomeScreen(),
-    ));
+    await tester.pumpWidget(
+      wrapWithProviders(
+        queueProvider: qp,
+        patientProvider: makePatientProvider(),
+        child: const HomeScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.history));

@@ -83,9 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _buildBody(provider),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AddPatientScreen()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const AddPatientScreen()));
         },
         tooltip: 'Tambah Pasien',
         child: const Icon(Icons.add),
