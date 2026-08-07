@@ -1,0 +1,31 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+/// Configurable mock HTTP client for tests.
+///
+/// The handler returns a map that can contain:
+/// - `statusCode`: int (default 200)
+/// - `data`: value encoded as JSON body
+/// - `body`: raw string body (overrides data)
+/// - `throw`: an Object to throw (simulates network failure)
+class MockClient extends http.BaseClient {
+  final Map<String, dynamic> Function(http.BaseRequest) handler;
+
+  MockClient(this.handler);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final responseData = handler(request);
+    if (responseData.containsKey('throw')) {
+      throw responseData['throw'] as Object;
+    }
+    final statusCode = responseData['statusCode'] as int? ?? 200;
+    final body = responseData['body'] as String? ?? jsonEncode(responseData['data']);
+    return http.StreamedResponse(
+      Stream.fromIterable([utf8.encode(body)]),
+      statusCode,
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}

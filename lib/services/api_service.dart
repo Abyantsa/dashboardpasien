@@ -65,13 +65,13 @@ class ApiService {
 
   /// Batch sync for offline support
   Future<Map<String, dynamic>> sync({
-    required List<Patient> patientsToCreate,
-    required List<Patient> patientsToUpdate,
+    List<Patient> patientsToCreate = const [],
+    List<({String id, String status})> statusUpdates = const [],
   }) async {
     final uri = Uri.parse('$baseUrl/api/sync');
     final body = {
       'create': patientsToCreate.map((p) => p.toJson()).toList(),
-      'update': patientsToUpdate.map((p) => p.toJson()).toList(),
+      'update': statusUpdates.map((u) => {'id': u.id, 'status': u.status}).toList(),
     };
     return await _post(uri, body);
   }
