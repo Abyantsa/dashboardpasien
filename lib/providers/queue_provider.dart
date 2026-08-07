@@ -13,7 +13,7 @@ class QueueProvider extends ChangeNotifier {
   final ApiService _api;
   final StorageService _storage;
 
-  DateTime _currentDate = DateUtils.today();
+  DateTime _currentDate = AppDateUtils.today();
   DailyQueue? _queue;
   bool _isLoading = false;
   String? _error;
@@ -31,7 +31,7 @@ class QueueProvider extends ChangeNotifier {
 
   /// Loads the queue for [date], falling back to the local cache offline.
   Future<void> loadQueue(DateTime date) async {
-    _currentDate = DateUtils.startOfDay(date);
+    _currentDate = AppDateUtils.startOfDay(date);
     _isLoading = true;
     _error = null;
     notifyListeners();

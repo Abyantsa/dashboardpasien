@@ -36,7 +36,7 @@ class DailyQueue {
   /// Convert to JSON
   Map<String, dynamic> toJson() {
     return {
-      'date': DateUtils.formatForApi(date),
+      'date': AppDateUtils.formatForApi(date),
       'patients': patients.map((p) => p.toJson()).toList(),
       'nextQueueNumber': nextQueueNumber,
     };
@@ -88,6 +88,6 @@ class DailyQueue {
 
   @override
   String toString() {
-    return 'DailyQueue(date: ${DateUtils.formatForApi(date)}, patients: ${patients.length}, next: $nextQueueNumber)';
+    return 'DailyQueue(date: ${AppDateUtils.formatForApi(date)}, patients: ${patients.length}, next: $nextQueueNumber)';
   }
 }

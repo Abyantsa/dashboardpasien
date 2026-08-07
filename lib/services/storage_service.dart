@@ -18,13 +18,13 @@ class StorageService {
 
   /// Save a queue for a specific date
   Future<void> saveQueue(DailyQueue queue) async {
-    final key = '$cachedQueuePrefix${DateUtils.formatForApi(queue.date)}';
+    final key = '$cachedQueuePrefix${AppDateUtils.formatForApi(queue.date)}';
     await _prefs.setString(key, jsonEncode(queue.toJson()));
   }
 
   /// Load a cached queue for a date (null if not cached)
   Future<DailyQueue?> loadQueue(DateTime date) async {
-    final key = '$cachedQueuePrefix${DateUtils.formatForApi(date)}';
+    final key = '$cachedQueuePrefix${AppDateUtils.formatForApi(date)}';
     final raw = _prefs.getString(key);
     if (raw == null) return null;
     try {

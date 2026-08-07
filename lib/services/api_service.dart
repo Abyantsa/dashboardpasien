@@ -19,7 +19,7 @@ class ApiService {
   /// Get today's queue
   Future<DailyQueue> getQueue(DateTime date) async {
     final uri = Uri.parse('$baseUrl/api/queue').replace(
-      queryParameters: {'date': DateUtils.formatForApi(date)},
+      queryParameters: {'date': AppDateUtils.formatForApi(date)},
     );
     final response = await _get(uri);
     return DailyQueue.fromJson(response);
@@ -53,8 +53,8 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/api/history').replace(
       queryParameters: {
-        'from': DateUtils.formatForApi(from),
-        'to': DateUtils.formatForApi(to),
+        'from': AppDateUtils.formatForApi(from),
+        'to': AppDateUtils.formatForApi(to),
       },
     );
     final response = await _get(uri);

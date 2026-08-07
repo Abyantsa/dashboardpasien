@@ -189,14 +189,14 @@ void main() {
     });
   });
 
-  group('DateUtils', () {
+  group('AppDateUtils', () {
     test('formatForApi formats correctly', () {
       final date = DateTime(2024, 1, 15, 10, 30);
-      expect(DateUtils.formatForApi(date), equals('2024-01-15'));
+      expect(AppDateUtils.formatForApi(date), equals('2024-01-15'));
     });
 
     test('parseFromApi parses correctly', () {
-      final date = DateUtils.parseFromApi('2024-01-15');
+      final date = AppDateUtils.parseFromApi('2024-01-15');
       expect(date.year, equals(2024));
       expect(date.month, equals(1));
       expect(date.day, equals(15));
@@ -207,12 +207,12 @@ void main() {
       final date2 = DateTime(2024, 1, 15, 20, 0);
       final date3 = DateTime(2024, 1, 16, 10, 0);
 
-      expect(DateUtils.isSameDay(date1, date2), isTrue);
-      expect(DateUtils.isSameDay(date1, date3), isFalse);
+      expect(AppDateUtils.isSameDay(date1, date2), isTrue);
+      expect(AppDateUtils.isSameDay(date1, date3), isFalse);
     });
 
     test('today returns midnight', () {
-      final today = DateUtils.today();
+      final today = AppDateUtils.today();
       expect(today.hour, equals(0));
       expect(today.minute, equals(0));
       expect(today.second, equals(0));

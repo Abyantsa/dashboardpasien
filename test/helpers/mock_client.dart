@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 /// - `data`: value encoded as JSON body
 /// - `body`: raw string body (overrides data)
 /// - `throw`: an Object to throw (simulates network failure)
+/// - `delay`: a [Duration] to wait before responding
 class MockClient extends http.BaseClient {
   final Map<String, dynamic> Function(http.BaseRequest) handler;
 
@@ -19,6 +20,10 @@ class MockClient extends http.BaseClient {
     final responseData = handler(request);
     if (responseData.containsKey('throw')) {
       throw responseData['throw'] as Object;
+    }
+    final delay = responseData['delay'] as Duration?;
+    if (delay != null) {
+      await Future<void>.delayed(delay);
     }
     final statusCode = responseData['statusCode'] as int? ?? 200;
     final body = responseData['body'] as String? ?? jsonEncode(responseData['data']);

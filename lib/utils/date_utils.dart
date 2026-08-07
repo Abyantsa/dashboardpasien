@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'constants.dart';
 
 /// Date utility functions for the app
-class DateUtils {
+class AppDateUtils {
   static final DateFormat _apiFormat = DateFormat(dateFormatApi);
   static final DateFormat _displayFormat = DateFormat(dateFormatDisplay, 'id_ID');
   static final DateFormat _displayShortFormat = DateFormat(dateFormatDisplayShort, 'id_ID');
@@ -46,7 +46,7 @@ class DateUtils {
 
   /// Get date from days ago
   static DateTime daysAgo(int days) {
-    final today = DateUtils.today();
+    final today = AppDateUtils.today();
     return today.subtract(Duration(days: days));
   }
 
@@ -63,7 +63,7 @@ class DateUtils {
   /// Get date range for last N days
   static List<DateTime> getLastNDates(int n) {
     final dates = <DateTime>[];
-    final today = DateUtils.today();
+    final today = AppDateUtils.today();
     for (int i = 0; i < n; i++) {
       dates.add(today.subtract(Duration(days: i)));
     }

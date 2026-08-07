@@ -100,7 +100,7 @@ class Patient {
       'registeredAt': registeredAt.toIso8601String(),
       'status': status.value,
       'queueNumber': queueNumber,
-      'queueDate': DateUtils.formatForApi(queueDate),
+      'queueDate': AppDateUtils.formatForApi(queueDate),
     };
   }
 
