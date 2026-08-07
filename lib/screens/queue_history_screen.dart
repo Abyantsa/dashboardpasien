@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/queue.dart';
 import 'package:dashboard_pasien/providers/queue_provider.dart';
+import 'package:dashboard_pasien/widgets/message_view.dart';
 import 'package:dashboard_pasien/widgets/patient_card.dart';
 import 'package:dashboard_pasien/utils/date_utils.dart';
 
@@ -110,37 +111,18 @@ class _QueueHistoryScreenState extends State<QueueHistoryScreen> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off, size: 48),
-              const SizedBox(height: 12),
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _load,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba lagi'),
-              ),
-            ],
-          ),
-        ),
+      return MessageView(
+        icon: Icons.cloud_off,
+        title: _error!,
+        actionLabel: 'Coba lagi',
+        onAction: _load,
       );
     }
 
     if (_queues.isEmpty) {
-      return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.history, size: 64),
-            SizedBox(height: 12),
-            Text('Riwayat masih kosong'),
-          ],
-        ),
+      return const MessageView(
+        icon: Icons.history,
+        title: 'Riwayat masih kosong',
       );
     }
 

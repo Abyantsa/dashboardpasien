@@ -44,7 +44,23 @@ class DashboardPasienApp extends StatelessWidget {
       child: MaterialApp(
         title: appName,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF00695C),
+            brightness: Brightness.light,
+          ),
+          appBarTheme: const AppBarTheme(centerTitle: false),
+          inputDecorationTheme: InputDecorationTheme(
+            border: const OutlineInputBorder(),
+            filled: true,
+            fillColor: const Color(0xFFF5F5F5),
+          ),
+          cardTheme: CardThemeData(
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+          ),
         ),
         locale: const Locale('id', 'ID'),
         supportedLocales: const [Locale('id', 'ID')],

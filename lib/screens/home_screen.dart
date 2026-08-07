@@ -4,6 +4,7 @@ import 'package:dashboard_pasien/providers/queue_provider.dart';
 import 'package:dashboard_pasien/screens/add_patient_screen.dart';
 import 'package:dashboard_pasien/screens/patient_detail_screen.dart';
 import 'package:dashboard_pasien/screens/queue_history_screen.dart';
+import 'package:dashboard_pasien/widgets/message_view.dart';
 import 'package:dashboard_pasien/widgets/patient_card.dart';
 import 'package:dashboard_pasien/utils/constants.dart';
 import 'package:dashboard_pasien/utils/date_utils.dart';
@@ -98,46 +99,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (provider.error != null && provider.queue == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off, size: 48),
-              const SizedBox(height: 12),
-              Text(
-                provider.error!,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => provider.refresh(),
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba lagi'),
-              ),
-            ],
-          ),
-        ),
+      return MessageView(
+        icon: Icons.cloud_off,
+        title: provider.error!,
+        actionLabel: 'Coba lagi',
+        onAction: () => provider.refresh(),
       );
     }
 
     final queue = provider.queue;
     if (queue == null || queue.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.event_available, size: 64),
-            const SizedBox(height: 12),
-            const Text('Antrian masih kosong'),
-            const SizedBox(height: 4),
-            Text(
-              'Tambahkan pasien dengan tombol +',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+      return const MessageView(
+        icon: Icons.event_available,
+        title: 'Antrian masih kosong',
+        subtitle: 'Tambahkan pasien dengan tombol +',
       );
     }
 
