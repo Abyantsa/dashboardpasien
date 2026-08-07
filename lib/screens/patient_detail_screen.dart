@@ -1,17 +1,176 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/patient.dart';
+import 'package:dashboard_pasien/providers/patient_provider.dart';
+import 'package:dashboard_pasien/providers/queue_provider.dart';
+import 'package:dashboard_pasien/widgets/status_chip.dart';
+import 'package:dashboard_pasien/utils/date_utils.dart';
 
 /// Shows patient details and status update actions.
-class PatientDetailScreen extends StatelessWidget {
+class PatientDetailScreen extends StatefulWidget {
   final Patient patient;
 
   const PatientDetailScreen({super.key, required this.patient});
 
   @override
+  State<PatientDetailScreen> createState() => _PatientDetailScreenState();
+}
+
+class _PatientDetailScreenState extends State<PatientDetailScreen> {
+  late Patient _patient = widget.patient;
+
+  Future<void> _setStatus(QueueStatus status) async {
+    final id = _patient.id;
+    final patientProvider = context.read<PatientProvider>();
+    final queueProvider = context.read<QueueProvider>();
+    await patientProvider.updateStatus(id, status);
+    await queueProvider.applyStatusChange(id, status);
+    if (!mounted) return;
+    setState(() => _patient = _patient.copyWith(status: status));
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Pasien')),
-      body: Center(child: Text(patient.name)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 16),
+          _buildDetails(),
+          const SizedBox(height: 24),
+          _buildActions(),
+        ],
+      ),
     );
+  }
+
+  Widget _buildHeader() {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: colorScheme.primaryContainer,
+              child: Text(
+                '${_patient.queueNumber}',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _patient.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  StatusChip(status: _patient.status),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetails() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            _detailRow('Umur', '${_patient.age}'),
+            _detailRow('Keluhan', _patient.complaint),
+            _detailRow(
+              'No. HP',
+              _patient.phoneNumber.isEmpty ? '-' : _patient.phoneNumber,
+            ),
+            _detailRow(
+              'Waktu Daftar',
+              AppDateUtils.formatTime(_patient.registeredAt),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActions() {
+    switch (_patient.status) {
+      case QueueStatus.waiting:
+        return Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => _setStatus(QueueStatus.called),
+                icon: const Icon(Icons.notifications_active),
+                label: const Text('Panggil'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _setStatus(QueueStatus.cancelled),
+                icon: const Icon(Icons.close),
+                label: const Text('Batal'),
+              ),
+            ),
+          ],
+        );
+      case QueueStatus.called:
+        return Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => _setStatus(QueueStatus.served),
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Layani'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _setStatus(QueueStatus.cancelled),
+                icon: const Icon(Icons.close),
+                label: const Text('Batal'),
+              ),
+            ),
+          ],
+        );
+      case QueueStatus.served:
+      case QueueStatus.cancelled:
+        return const SizedBox.shrink();
+    }
   }
 }
