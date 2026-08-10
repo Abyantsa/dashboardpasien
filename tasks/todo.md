@@ -48,7 +48,7 @@
 
 ## Fase B — Home: Statistik + Pencarian & Filter
 
-### [ ] T6 — UI statistik Home
+### [x] T6 — UI statistik Home
 - **Files (baru):** `widgets/common/stat_card.dart`, `widgets/common/weekly_bar_chart.dart`
 - **Files (ubah):** `screens/main/home_screen.dart`, `test/home_screen_test.dart`
 - **AC:**
@@ -56,6 +56,9 @@
   - Grafik batang 7 hari dari `StatsViewModel`.
   - Grafik & ringkasan menampilkan state loading/error/kosong.
 - **Verifikasi:** widget test: ringkasan angka benar, grafik menampilkan 7 batang; manual QA.
+- **Commit:** `90b0a3f`
+
+**✔ CHECKPOINT B** — review manusia + manual QA.
 
 ### [ ] T7 — Pencarian & filter
 - **Files:** `viewmodels/queue_viewmodel.dart`, `screens/main/home_screen.dart`, `widgets/common/filter_chips.dart` (baru), `test/queue_viewmodel_test.dart`, `test/home_screen_test.dart`
