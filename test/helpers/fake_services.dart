@@ -1,5 +1,6 @@
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/models/daily_count.dart';
 import 'package:dashboard_pasien/services/patient_service.dart';
 import 'package:dashboard_pasien/services/queue_service.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
@@ -50,6 +51,28 @@ class FakeQueueService implements QueueService {
       queues.add(DailyQueue.fromPatients(d, patients));
     }
     return queues;
+  }
+
+  /// Optional explicit result for [fetchDailyCounts].
+  List<DailyCount>? dailyCountsOverride;
+
+  @override
+  Future<List<DailyCount>> fetchDailyCounts({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    if (fail) throw Exception('network down');
+    if (dailyCountsOverride != null) return dailyCountsOverride!;
+    final counts = <DailyCount>[];
+    for (var d = AppDateUtils.startOfDay(to);
+        !d.isBefore(from);
+        d = d.subtract(const Duration(days: 1))) {
+      final count = seed
+          .where((p) => AppDateUtils.isSameDay(p.queueDate, d))
+          .length;
+      counts.add(DailyCount(date: d, count: count));
+    }
+    return counts;
   }
 }
 

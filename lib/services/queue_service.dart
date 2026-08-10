@@ -1,21 +1,26 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/models/daily_count.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
-/// Backend contract for queue operations.
+/// Backend contract for queue data operations.
 abstract class QueueService {
-  /// Fetches all patients registered on [date], ordered by queue number.
   Future<List<Patient>> fetchPatients(DateTime date);
 
-  /// Fetches patients across [from]..[to], grouped into daily queues.
   Future<List<DailyQueue>> fetchHistory({
+    required DateTime from,
+    required DateTime to,
+  });
+
+  /// Patient count per day within [from, to] (inclusive, newest first).
+  Future<List<DailyCount>> fetchDailyCounts({
     required DateTime from,
     required DateTime to,
   });
 }
 
-/// Supabase-backed implementation querying the `patients` table.
+/// Supabase-backed implementation using the `patients` table.
 class SupabaseQueueService implements QueueService {
   SupabaseQueueService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
@@ -60,5 +65,32 @@ class SupabaseQueueService implements QueueService {
       queues.add(DailyQueue.fromPatients(date, patients));
     }
     return queues;
+  }
+
+  @override
+  Future<List<DailyCount>> fetchDailyCounts({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final data = await _client
+        .from('patients')
+        .select('queue_date')
+        .gte('queue_date', AppDateUtils.formatForApi(from))
+        .lte('queue_date', AppDateUtils.formatForApi(to));
+
+    final counts = <String, int>{};
+    for (final row in data) {
+      final date = row['queue_date'] as String;
+      counts[date] = (counts[date] ?? 0) + 1;
+    }
+
+    final result = <DailyCount>[];
+    for (var date = AppDateUtils.startOfDay(to);
+        !date.isBefore(from);
+        date = date.subtract(const Duration(days: 1))) {
+      final key = AppDateUtils.formatForApi(date);
+      result.add(DailyCount(date: date, count: counts[key] ?? 0));
+    }
+    return result;
   }
 }
