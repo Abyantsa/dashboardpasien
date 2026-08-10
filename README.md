@@ -1,17 +1,77 @@
-# dashboard_pasien
+# Dashboard Pasien
 
-A new Flutter project.
+Aplikasi Flutter untuk manajemen antrian pasien klinik, mengikuti **Feature-First Architecture** + **MVVM** (seperti struktur [tekberkyunkyun-critain](https://github.com/azharpratama/tekberkyunkyun-critain)) dengan backend **Supabase**.
 
-## Getting Started
+Fitur:
+- **Home** — daftar antrian harian, pindah tanggal, muat ulang.
+- **Tambah Pasien** — form manual atau parsing template teks.
+- **Detail Pasien** — ubah status (Panggil / Layani / Batal).
+- **Riwayat** — rekap antrian 7 hari terakhir.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## Tech Stack
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Frontend**: Flutter (Dart)
+- **State Management**: Provider (MVVM — `viewmodels/`)
+- **Backend**: Supabase (PostgreSQL + PostgREST)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Struktur Folder
+
+```
+lib/
+├── core/               # Konfigurasi, konstanta, tema, dan utilitas
+│   ├── config/         # Supabase URL & anon key
+│   ├── constants/      # String, dimensi, peta field template
+│   ├── theme/          # Warna, text styles, tema aplikasi
+│   └── utils/          # Helper & ekstensi (date utils)
+│
+├── models/             # Model data (PODO) yang memetakan tabel database
+│   ├── patient.dart
+│   └── queue.dart
+│
+├── screens/            # Halaman UI diorganisir per fitur
+│   ├── main/           # Home (halaman utama)
+│   └── features/
+│       ├── add_patient/       # Form tambah pasien
+│       ├── patient_detail/    # Detail & ubah status pasien
+│       └── queue_history/     # Riwayat antrian
+│
+├── services/           # Interaksi backend (Supabase)
+│   ├── patient_service.dart
+│   ├── queue_service.dart
+│   └── template_parser.dart
+│
+├── viewmodels/         # State management (Provider)
+│   ├── patient_viewmodel.dart
+│   └── queue_viewmodel.dart
+│
+├── widgets/            # Komponen UI reusable
+│   ├── common/         # Button, chip, message view
+│   └── patients/       # Kartu pasien
+│
+└── main.dart           # Entry point aplikasi
+```
+
+## Prasyarat
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.0.0 atau lebih tinggi)
+- Sebuah project [Supabase](https://supabase.com)
+
+## Setup Database (Supabase)
+
+1. Buat project baru di [Supabase Dashboard](https://supabase.com/dashboard).
+2. Buka tab **SQL Editor**.
+3. Salin isi `migration.sql` dari repositori ini dan klik **Run**.
+4. Catat nilai **Project URL** dan **anon public key** (di Settings → API).
+
+## Menjalankan Aplikasi
+
+```bash
+flutter pub get
+flutter run \
+  --dart-define=SUPABASE_URL=your_supabase_url \
+  --dart-define=SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+Tanpa kedua `--dart-define` di atas, aplikasi menolak untuk berjalan (via `assert`) agar kredensial tidak dikomit ke repositori.

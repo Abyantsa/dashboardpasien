@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/widgets/status_chip.dart';
+import 'package:dashboard_pasien/widgets/common/status_chip.dart';
 
 /// Card displaying a patient in the queue with queue number and status.
 class PatientCard extends StatelessWidget {

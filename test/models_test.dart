@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 void main() {
   group('QueueStatus', () {
@@ -185,19 +185,22 @@ void main() {
       expect(queue.nextQueueNumber, equals(3)); // Counter not decremented
     });
 
-    test('toJson and fromJson are symmetric', () {
-      var queue = DailyQueue.empty(testDate);
-      queue = queue.addPatient(patient1);
-      queue = queue.addPatient(patient2);
+    test('fromPatients derives nextQueueNumber from highest number', () {
+      final queue = DailyQueue.fromPatients(testDate, [
+        patient1,
+        patient2,
+        patient1.copyWith(id: '3', queueNumber: 5),
+      ]);
 
-      final json = queue.toJson();
-      final restored = DailyQueue.fromJson(json);
+      expect(queue.patients.length, equals(3));
+      expect(queue.nextQueueNumber, equals(6));
+    });
 
-      expect(restored.date, equals(queue.date));
-      expect(restored.nextQueueNumber, equals(queue.nextQueueNumber));
-      expect(restored.patients.length, equals(queue.patients.length));
-      expect(restored.patients[0].id, equals(queue.patients[0].id));
-      expect(restored.patients[1].id, equals(queue.patients[1].id));
+    test('fromPatients with no patients starts at 1', () {
+      final queue = DailyQueue.fromPatients(testDate, []);
+
+      expect(queue.patients, isEmpty);
+      expect(queue.nextQueueNumber, equals(1));
     });
 
     test('counts work correctly', () {

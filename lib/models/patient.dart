@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 /// Queue status enum
 enum QueueStatus {
@@ -29,7 +29,7 @@ enum QueueStatus {
   String toString() => value;
 }
 
-/// Patient data model
+/// Patient data model mapping to the `patients` table.
 class Patient {
   final String id;
   final String name;
@@ -75,33 +75,33 @@ class Patient {
     );
   }
 
-  /// Create from JSON (API response)
+  /// Create from JSON (Supabase/PostgREST response, snake_case columns)
   factory Patient.fromJson(Map<String, dynamic> json) {
     return Patient(
       id: json['id'] as String,
       name: json['name'] as String,
       age: json['age'] as int,
       complaint: json['complaint'] as String,
-      phoneNumber: json['phoneNumber'] as String,
-      registeredAt: DateTime.parse(json['registeredAt'] as String),
+      phoneNumber: json['phone_number'] as String? ?? '',
+      registeredAt: DateTime.parse(json['registered_at'] as String),
       status: QueueStatus.fromString(json['status'] as String),
-      queueNumber: json['queueNumber'] as int,
-      queueDate: DateTime.parse(json['queueDate'] as String),
+      queueNumber: json['queue_number'] as int,
+      queueDate: AppDateUtils.parseFromApi(json['queue_date'] as String),
     );
   }
 
-  /// Convert to JSON for API
+  /// Convert to JSON for Supabase insert/update
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
       'age': age,
       'complaint': complaint,
-      'phoneNumber': phoneNumber,
-      'registeredAt': registeredAt.toIso8601String(),
+      'phone_number': phoneNumber,
+      'registered_at': registeredAt.toUtc().toIso8601String(),
       'status': status.value,
-      'queueNumber': queueNumber,
-      'queueDate': AppDateUtils.formatForApi(queueDate),
+      'queue_number': queueNumber,
+      'queue_date': AppDateUtils.formatForApi(queueDate),
     };
   }
 

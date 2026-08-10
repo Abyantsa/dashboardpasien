@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dashboard_pasien/widgets/message_view.dart';
+import 'package:dashboard_pasien/widgets/common/message_view.dart';
 
 void main() {
   testWidgets('renders icon, title, and subtitle', (tester) async {

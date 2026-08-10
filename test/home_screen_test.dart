@@ -1,31 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dashboard_pasien/services/api_service.dart';
-import 'package:dashboard_pasien/services/storage_service.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/screens/home_screen.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/screens/main/home_screen.dart';
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
-import 'helpers/mock_client.dart';
+import 'helpers/fake_services.dart';
 import 'helpers/test_widget.dart';
 
 void main() {
-  late StorageService storage;
   late DateTime today;
 
   setUpAll(() async {
     await initializeDateFormatting('id_ID', null);
   });
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    storage = await StorageService.create();
-    today = DateTime(2024, 1, 15);
+  setUp(() {
+    today = AppDateUtils.today();
   });
 
   Patient makePatient(
@@ -39,50 +32,34 @@ void main() {
       age: 30,
       complaint: 'Fever',
       phoneNumber: '08123456789',
-      registeredAt: DateTime(2024, 1, 15, 9, 0),
+      registeredAt: DateTime(today.year, today.month, today.day, 9, 0),
       status: QueueStatus.waiting,
       queueNumber: queueNumber,
       queueDate: today,
     );
   }
 
-  QueueProvider makeProvider({required DailyQueue? queue, bool fail = false}) {
-    final client = MockClient((request) {
-      if (fail) {
-        return {'throw': http.ClientException('network down')};
-      }
-      return {'data': queue!.toJson()};
-    });
-    final api = ApiService(
-      baseUrl: 'https://script.google.com/macros/s/test/exec',
-      client: client,
+  QueueViewModel makeViewModel({List<Patient>? patients, bool fail = false}) {
+    return QueueViewModel(
+      service: FakeQueueService(patients: patients, fail: fail),
+      initialDate: today,
     );
-    return QueueProvider(api: api, storage: storage);
   }
 
-  PatientProvider makePatientProvider() {
-    final client = MockClient(
-      (request) => {
-        'data': {'ok': true},
-      },
-    );
-    final api = ApiService(
-      baseUrl: 'https://script.google.com/macros/s/test/exec',
-      client: client,
-    );
-    return PatientProvider(api: api, storage: storage);
+  PatientViewModel makePatientViewModel() {
+    return PatientViewModel(service: FakePatientService());
   }
 
   testWidgets('shows patients in the queue', (tester) async {
-    final queue = DailyQueue.empty(today)
-        .addPatient(makePatient('p1', name: 'Budi Santoso'))
-        .addPatient(makePatient('p2', name: 'Siti Aminah', queueNumber: 2));
-    final qp = makeProvider(queue: queue);
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', name: 'Budi Santoso'),
+      makePatient('p2', name: 'Siti Aminah', queueNumber: 2),
+    ]);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -93,13 +70,12 @@ void main() {
   });
 
   testWidgets('shows queue number and status label', (tester) async {
-    final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
-    final qp = makeProvider(queue: queue);
+    final qvm = makeViewModel(patients: [makePatient('p1')]);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -110,12 +86,12 @@ void main() {
   });
 
   testWidgets('shows empty state when queue is empty', (tester) async {
-    final qp = makeProvider(queue: DailyQueue.empty(today));
+    final qvm = makeViewModel();
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -125,12 +101,12 @@ void main() {
   });
 
   testWidgets('shows error message when load fails', (tester) async {
-    final qp = makeProvider(queue: null, fail: true);
+    final qvm = makeViewModel(fail: true);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -140,24 +116,17 @@ void main() {
   });
 
   testWidgets('shows loading indicator while fetching', (tester) async {
-    final queue = DailyQueue.empty(today);
-    final qp = QueueProvider(
-      api: ApiService(
-        baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient(
-          (request) => {
-            'data': queue.toJson(),
-            'delay': const Duration(milliseconds: 100),
-          },
-        ),
-      ),
-      storage: storage,
+    final qvm = QueueViewModel(
+      service: FakeQueueService(patients: [], delay: const Duration(
+        milliseconds: 100,
+      )),
+      initialDate: today,
     );
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -168,13 +137,12 @@ void main() {
   });
 
   testWidgets('FAB navigates to AddPatientScreen', (tester) async {
-    final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
-    final qp = makeProvider(queue: queue);
+    final qvm = makeViewModel(patients: [makePatient('p1')]);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -193,13 +161,12 @@ void main() {
   });
 
   testWidgets('history action navigates to QueueHistoryScreen', (tester) async {
-    final queue = DailyQueue.empty(today).addPatient(makePatient('p1'));
-    final qp = makeProvider(queue: queue);
+    final qvm = makeViewModel(patients: [makePatient('p1')]);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: qp,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
         child: const HomeScreen(),
       ),
     );

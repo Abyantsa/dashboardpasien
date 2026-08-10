@@ -1,32 +1,24 @@
-import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dashboard_pasien/services/api_service.dart';
-import 'package:dashboard_pasien/services/storage_service.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/screens/patient_detail_screen.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/screens/features/patient_detail/patient_detail_screen.dart';
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
-import 'helpers/mock_client.dart';
+import 'helpers/fake_services.dart';
 import 'helpers/test_widget.dart';
 
 void main() {
-  late StorageService storage;
   late DateTime today;
-  late QueueProvider queueProvider;
+  late QueueViewModel queueViewModel;
 
   setUpAll(() async {
     await initializeDateFormatting('id_ID', null);
   });
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    storage = await StorageService.create();
-    today = DateTime(2024, 1, 15);
+    today = AppDateUtils.today();
   });
 
   Patient makePatient({QueueStatus status = QueueStatus.waiting}) {
@@ -36,7 +28,7 @@ void main() {
       age: 30,
       complaint: 'Demam tinggi',
       phoneNumber: '08123456789',
-      registeredAt: DateTime(2024, 1, 15, 9, 30),
+      registeredAt: DateTime(today.year, today.month, today.day, 9, 30),
       status: status,
       queueNumber: 3,
       queueDate: today,
@@ -44,27 +36,17 @@ void main() {
   }
 
   Future<void> pumpScreen(WidgetTester tester, Patient patient) async {
-    final client = MockClient((request) {
-      if (request.url.path.endsWith('/api/queue')) {
-        return {'data': DailyQueue.empty(today).addPatient(patient).toJson()};
-      }
-      if (request.method == 'PUT') {
-        return {'data': jsonDecode((request as http.Request).body)};
-      }
-      return {'throw': http.ClientException('unexpected')};
-    });
-    final api = ApiService(
-      baseUrl: 'https://script.google.com/macros/s/test/exec',
-      client: client,
-    );
-    queueProvider = QueueProvider(api: api, storage: storage);
-    await queueProvider.loadQueue(today);
-    final patientProvider = PatientProvider(api: api, storage: storage);
+    final queueService = FakeQueueService(patients: [patient]);
+    queueViewModel = QueueViewModel(service: queueService, initialDate: today);
+    await queueViewModel.loadQueue(today);
+
+    final patientService = FakePatientService(patients: [patient]);
+    final patientViewModel = PatientViewModel(service: patientService);
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: queueProvider,
-        patientProvider: patientProvider,
+      wrapWithViewModels(
+        queueViewModel: queueViewModel,
+        patientViewModel: patientViewModel,
         child: PatientDetailScreen(patient: patient),
       ),
     );
@@ -101,7 +83,7 @@ void main() {
     expect(find.text('Dipanggil'), findsOneWidget);
     expect(find.text('Layani'), findsOneWidget);
     expect(
-      queueProvider.queue!.patients.first.status,
+      queueViewModel.queue!.patients.first.status,
       equals(QueueStatus.called),
     );
   });
@@ -114,7 +96,7 @@ void main() {
 
     expect(find.text('Batal'), findsOneWidget); // status label
     expect(
-      queueProvider.queue!.patients.first.status,
+      queueViewModel.queue!.patients.first.status,
       equals(QueueStatus.cancelled),
     );
     expect(find.text('Panggil'), findsNothing);

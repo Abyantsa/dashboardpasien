@@ -1,10 +1,3 @@
-// API Configuration
-// Set via --dart-define=API_BASE_URL=https://script.google.com/macros/s/DEPLOYMENT_ID/exec
-const String apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: '',
-);
-
 // Date format constants
 const String dateFormatApi = 'yyyy-MM-dd';
 const String dateFormatDisplay = 'dd MMMM yyyy';
@@ -13,7 +6,6 @@ const String timeFormatDisplay = 'HH:mm';
 
 // App constants
 const String appName = 'Dashboard Pasien';
-const String cachedQueuePrefix = 'cached_queue_';
 
 // Queue statuses
 const List<String> queueStatuses = ['waiting', 'called', 'served', 'cancelled'];

@@ -1,72 +1,46 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dashboard_pasien/services/api_service.dart';
-import 'package:dashboard_pasien/services/storage_service.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/screens/add_patient_screen.dart';
-import 'package:dashboard_pasien/models/queue.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/screens/features/add_patient/add_patient_screen.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
-import 'helpers/mock_client.dart';
+import 'helpers/fake_services.dart';
 import 'helpers/test_widget.dart';
 
 void main() {
-  late StorageService storage;
   late DateTime today;
-  late QueueProvider queueProvider;
+  late QueueViewModel queueViewModel;
+  late FakeQueueService queueService;
 
   setUpAll(() async {
     await initializeDateFormatting('id_ID', null);
   });
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    storage = await StorageService.create();
-    today = DateTime(2024, 1, 15);
-    queueProvider = QueueProvider(
-      api: ApiService(
-        baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient((request) {
-          if (request.url.path.endsWith('/api/queue')) {
-            return {'data': DailyQueue.empty(today).toJson()};
-          }
-          return {'data': jsonDecode((request as http.Request).body)};
-        }),
-      ),
-      storage: storage,
+    today = AppDateUtils.today();
+    queueService = FakeQueueService();
+    queueViewModel = QueueViewModel(
+      service: queueService,
+      initialDate: today,
     );
-    await queueProvider.loadQueue(today);
+    await queueViewModel.loadQueue(today);
   });
 
-  PatientProvider makePatientProvider() {
-    return PatientProvider(
-      api: ApiService(
-        baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient((request) {
-          if (request.url.path.endsWith('/api/sync')) {
-            return {
-              'data': {'ok': true},
-            };
-          }
-          if (request.method == 'POST') {
-            return {'data': jsonDecode((request as http.Request).body)};
-          }
-          return {'throw': http.ClientException('unexpected')};
-        }),
-      ),
-      storage: storage,
-    );
+  PatientViewModel makePatientViewModel({FakePatientService? service}) {
+    return PatientViewModel(service: service ?? FakePatientService());
   }
 
-  Future<void> pumpScreen(WidgetTester tester, PatientProvider pp) async {
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    PatientViewModel pvm, {
+    QueueViewModel? qvm,
+  }) async {
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: queueProvider,
-        patientProvider: pp,
+      wrapWithViewModels(
+        queueViewModel: qvm ?? queueViewModel,
+        patientViewModel: pvm,
         child: const AddPatientScreen(),
       ),
     );
@@ -90,7 +64,7 @@ void main() {
   }
 
   testWidgets('renders manual form and template tabs', (tester) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     expect(find.text('Form Manual'), findsOneWidget);
     expect(find.text('Template Teks'), findsOneWidget);
@@ -98,7 +72,7 @@ void main() {
   });
 
   testWidgets('manual form shows validation errors when empty', (tester) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     await tester.tap(find.byKey(const ValueKey('submitButton')));
     await tester.pumpAndSettle();
@@ -109,23 +83,22 @@ void main() {
   });
 
   testWidgets('manual form adds patient and pops the screen', (tester) async {
-    final pp = makePatientProvider();
-    await pumpScreen(tester, pp);
+    await pumpScreen(tester, makePatientViewModel());
 
     await fillManualForm(tester);
     await tester.tap(find.byKey(const ValueKey('submitButton')));
     await tester.pumpAndSettle();
 
     expect(find.byType(AddPatientScreen), findsNothing);
-    expect(queueProvider.queue!.patientCount, equals(1));
-    expect(queueProvider.queue!.patients.first.name, equals('Budi Santoso'));
-    expect(queueProvider.queue!.patients.first.age, equals(30));
+    expect(queueViewModel.queue!.patientCount, equals(1));
+    expect(queueViewModel.queue!.patients.first.name, equals('Budi Santoso'));
+    expect(queueViewModel.queue!.patients.first.age, equals(30));
   });
 
   testWidgets('template tab shows parse preview for valid template', (
     tester,
   ) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     await tester.tap(find.text('Template Teks'));
     await tester.pumpAndSettle();
@@ -143,7 +116,7 @@ void main() {
   });
 
   testWidgets('template tab shows errors for invalid template', (tester) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     await tester.tap(find.text('Template Teks'));
     await tester.pumpAndSettle();
@@ -161,8 +134,7 @@ void main() {
   testWidgets('template submit adds patient and pops the screen', (
     tester,
   ) async {
-    final pp = makePatientProvider();
-    await pumpScreen(tester, pp);
+    await pumpScreen(tester, makePatientViewModel());
 
     await tester.tap(find.text('Template Teks'));
     await tester.pumpAndSettle();
@@ -177,12 +149,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddPatientScreen), findsNothing);
-    expect(queueProvider.queue!.patientCount, equals(1));
-    expect(queueProvider.queue!.patients.first.name, equals('Dewi Lestari'));
+    expect(queueViewModel.queue!.patientCount, equals(1));
+    expect(queueViewModel.queue!.patients.first.name, equals('Dewi Lestari'));
   });
 
   testWidgets('manual form rejects age above 120', (tester) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     await fillManualForm(tester, age: '200');
     await tester.tap(find.byKey(const ValueKey('submitButton')));
@@ -195,20 +167,12 @@ void main() {
   testWidgets('blocks submit with a message when queue is not loaded', (
     tester,
   ) async {
-    final unloadedQueue = QueueProvider(
-      api: ApiService(
-        baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient(
-          (request) => {'throw': http.ClientException('offline')},
-        ),
-      ),
-      storage: storage,
-    );
+    final unloadedQueue = QueueViewModel(service: FakeQueueService());
 
     await tester.pumpWidget(
-      wrapWithProviders(
-        queueProvider: unloadedQueue,
-        patientProvider: makePatientProvider(),
+      wrapWithViewModels(
+        queueViewModel: unloadedQueue,
+        patientViewModel: makePatientViewModel(),
         child: const AddPatientScreen(),
       ),
     );
@@ -226,22 +190,8 @@ void main() {
   });
 
   testWidgets('double tap on submit only creates one patient', (tester) async {
-    final delayedPatientProvider = PatientProvider(
-      api: ApiService(
-        baseUrl: 'https://script.google.com/macros/s/test/exec',
-        client: MockClient((request) {
-          if (request.method == 'POST') {
-            return {
-              'data': jsonDecode((request as http.Request).body),
-              'delay': const Duration(milliseconds: 100),
-            };
-          }
-          return {'throw': http.ClientException('unexpected')};
-        }),
-      ),
-      storage: storage,
-    );
-    await pumpScreen(tester, delayedPatientProvider);
+    final service = FakePatientService(delay: const Duration(milliseconds: 100));
+    await pumpScreen(tester, makePatientViewModel(service: service));
 
     await fillManualForm(tester);
     await tester.tap(find.byKey(const ValueKey('submitButton')));
@@ -250,13 +200,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddPatientScreen), findsNothing);
-    expect(queueProvider.queue!.patientCount, equals(1));
+    expect(queueViewModel.queue!.patientCount, equals(1));
+    expect(service.createCount, equals(1));
   });
 
   testWidgets('template submit parses inline and proceeds without parse tap', (
     tester,
   ) async {
-    await pumpScreen(tester, makePatientProvider());
+    await pumpScreen(tester, makePatientViewModel());
 
     await tester.tap(find.text('Template Teks'));
     await tester.pumpAndSettle();
@@ -269,6 +220,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddPatientScreen), findsNothing);
-    expect(queueProvider.queue!.patients.first.name, equals('Rina'));
+    expect(queueViewModel.queue!.patients.first.name, equals('Rina'));
   });
 }

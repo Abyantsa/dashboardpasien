@@ -1,4 +1,4 @@
-import 'package:dashboard_pasien/utils/constants.dart';
+import 'package:dashboard_pasien/core/constants/app_constants.dart';
 
 /// Result of parsing a text template
 class TemplateParseResult {

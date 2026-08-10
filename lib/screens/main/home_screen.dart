@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/screens/add_patient_screen.dart';
-import 'package:dashboard_pasien/screens/patient_detail_screen.dart';
-import 'package:dashboard_pasien/screens/queue_history_screen.dart';
-import 'package:dashboard_pasien/widgets/message_view.dart';
-import 'package:dashboard_pasien/widgets/patient_card.dart';
-import 'package:dashboard_pasien/utils/constants.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/screens/features/add_patient/add_patient_screen.dart';
+import 'package:dashboard_pasien/screens/features/patient_detail/patient_detail_screen.dart';
+import 'package:dashboard_pasien/screens/features/queue_history/queue_history_screen.dart';
+import 'package:dashboard_pasien/widgets/common/message_view.dart';
+import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
+import 'package:dashboard_pasien/core/constants/app_constants.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 /// Main dashboard showing the current day's queue.
 class HomeScreen extends StatefulWidget {
@@ -24,38 +23,35 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final provider = context.read<QueueProvider>();
-      if (provider.queue == null) {
-        provider.loadQueue(provider.currentDate);
+      final viewModel = context.read<QueueViewModel>();
+      if (viewModel.queue == null) {
+        viewModel.loadQueue(viewModel.currentDate);
       }
     });
   }
 
-  Future<void> _pickDate(QueueProvider provider) async {
+  Future<void> _pickDate(QueueViewModel viewModel) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: provider.currentDate,
+      initialDate: viewModel.currentDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
       locale: const Locale('id', 'ID'),
     );
-    if (picked != null && picked != provider.currentDate) {
-      await provider.switchDate(picked);
+    if (picked != null && picked != viewModel.currentDate) {
+      await viewModel.switchDate(picked);
     }
   }
 
-  /// Pushes offline changes, then reloads the current queue so the server
-  /// response reconciles with the local cache.
-  Future<void> _syncAndRefresh() async {
-    final queueProvider = context.read<QueueProvider>();
-    final patientProvider = context.read<PatientProvider>();
-    await patientProvider.sync();
-    await queueProvider.refresh();
+  /// Reloads the current queue so the UI reconciles with the backend.
+  Future<void> _refresh() async {
+    final viewModel = context.read<QueueViewModel>();
+    await viewModel.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<QueueProvider>();
+    final viewModel = context.watch<QueueViewModel>();
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -63,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(appName),
             Text(
-              AppDateUtils.formatForDisplay(provider.currentDate),
+              AppDateUtils.formatForDisplay(viewModel.currentDate),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -81,16 +77,16 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.calendar_today),
             tooltip: 'Pilih tanggal',
-            onPressed: () => _pickDate(provider),
+            onPressed: () => _pickDate(viewModel),
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat ulang',
-            onPressed: _syncAndRefresh,
+            onPressed: _refresh,
           ),
         ],
       ),
-      body: _buildBody(provider),
+      body: _buildBody(viewModel),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.of(
@@ -103,21 +99,21 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody(QueueProvider provider) {
-    if (provider.isLoading && provider.queue == null) {
+  Widget _buildBody(QueueViewModel viewModel) {
+    if (viewModel.isLoading && viewModel.queue == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (provider.error != null && provider.queue == null) {
+    if (viewModel.error != null && viewModel.queue == null) {
       return MessageView(
         icon: Icons.cloud_off,
-        title: provider.error!,
+        title: viewModel.error!,
         actionLabel: 'Coba lagi',
-        onAction: _syncAndRefresh,
+        onAction: _refresh,
       );
     }
 
-    final queue = provider.queue;
+    final queue = viewModel.queue;
     if (queue == null || queue.isEmpty) {
       return const MessageView(
         icon: Icons.event_available,

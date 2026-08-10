@@ -1,5 +1,4 @@
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
 
 /// Daily queue model
 class DailyQueue {
@@ -18,24 +17,18 @@ class DailyQueue {
     return DailyQueue(date: date, patients: [], nextQueueNumber: 1);
   }
 
-  /// Create from JSON
-  factory DailyQueue.fromJson(Map<String, dynamic> json) {
-    return DailyQueue(
-      date: DateTime.parse(json['date'] as String),
-      patients: (json['patients'] as List)
-          .map((p) => Patient.fromJson(p as Map<String, dynamic>))
-          .toList(),
-      nextQueueNumber: json['nextQueueNumber'] as int? ?? 1,
-    );
-  }
-
-  /// Convert to JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'date': AppDateUtils.formatForApi(date),
-      'patients': patients.map((p) => p.toJson()).toList(),
-      'nextQueueNumber': nextQueueNumber,
-    };
+  /// Build a queue from the patients belonging to a date.
+  ///
+  /// The next queue number is derived from the highest assigned number,
+  /// so it stays correct even after cancelled patients are removed.
+  factory DailyQueue.fromPatients(DateTime date, List<Patient> patients) {
+    var next = 1;
+    for (final patient in patients) {
+      if (patient.queueNumber >= next) {
+        next = patient.queueNumber + 1;
+      }
+    }
+    return DailyQueue(date: date, patients: patients, nextQueueNumber: next);
   }
 
   /// Get patient count
@@ -83,6 +76,6 @@ class DailyQueue {
 
   @override
   String toString() {
-    return 'DailyQueue(date: ${AppDateUtils.formatForApi(date)}, patients: ${patients.length}, next: $nextQueueNumber)';
+    return 'DailyQueue(date: $date, patients: ${patients.length}, next: $nextQueueNumber)';
   }
 }

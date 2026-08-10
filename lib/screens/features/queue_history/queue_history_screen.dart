@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/queue.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/widgets/message_view.dart';
-import 'package:dashboard_pasien/widgets/patient_card.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/widgets/common/message_view.dart';
+import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 /// Shows past daily queues for the last week.
 class QueueHistoryScreen extends StatefulWidget {
@@ -29,7 +29,7 @@ class _QueueHistoryScreenState extends State<QueueHistoryScreen> {
     try {
       final to = AppDateUtils.today();
       final from = to.subtract(const Duration(days: 6));
-      final queues = await context.read<QueueProvider>().loadHistory(
+      final queues = await context.read<QueueViewModel>().loadHistory(
         from: from,
         to: to,
       );
@@ -78,7 +78,9 @@ class _QueueHistoryScreenState extends State<QueueHistoryScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           itemCount: queue.patients.length,
                           itemBuilder: (context, index) {
-                            return PatientCard(patient: queue.patients[index]);
+                            return PatientCard(
+                              patient: queue.patients[index],
+                            );
                           },
                         ),
                 ),

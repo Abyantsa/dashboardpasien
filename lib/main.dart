@@ -1,75 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/screens/home_screen.dart';
-import 'package:dashboard_pasien/services/api_service.dart';
-import 'package:dashboard_pasien/services/storage_service.dart';
-import 'package:dashboard_pasien/utils/constants.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'core/config/supabase_config.dart';
+import 'core/constants/app_constants.dart';
+import 'core/theme/app_theme.dart';
+import 'screens/main/home_screen.dart';
+import 'services/patient_service.dart';
+import 'services/queue_service.dart';
+import 'viewmodels/patient_viewmodel.dart';
+import 'viewmodels/queue_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   assert(
-    apiBaseUrl.isNotEmpty,
-    'Set API_BASE_URL via --dart-define=API_BASE_URL=... saat build',
+    supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty,
+    'Set SUPABASE_URL & SUPABASE_ANON_KEY via --dart-define saat build',
   );
   await initializeDateFormatting('id_ID', null);
 
-  final storage = await StorageService.create();
-  final api = ApiService(baseUrl: apiBaseUrl);
-  final queueProvider = QueueProvider(api: api, storage: storage);
-  final patientProvider = PatientProvider(api: api, storage: storage);
-  await patientProvider.restorePending();
-  patientProvider.sync();
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabaseAnonKey,
+  );
+
+  final queueViewModel = QueueViewModel(service: SupabaseQueueService());
+  final patientViewModel = PatientViewModel(service: SupabasePatientService());
 
   runApp(
     DashboardPasienApp(
-      queueProvider: queueProvider,
-      patientProvider: patientProvider,
+      queueViewModel: queueViewModel,
+      patientViewModel: patientViewModel,
     ),
   );
 }
 
 class DashboardPasienApp extends StatelessWidget {
-  final QueueProvider queueProvider;
-  final PatientProvider patientProvider;
+  final QueueViewModel queueViewModel;
+  final PatientViewModel patientViewModel;
 
   const DashboardPasienApp({
     super.key,
-    required this.queueProvider,
-    required this.patientProvider,
+    required this.queueViewModel,
+    required this.patientViewModel,
   });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider.value(value: queueProvider),
-        ChangeNotifierProvider.value(value: patientProvider),
+        ChangeNotifierProvider.value(value: queueViewModel),
+        ChangeNotifierProvider.value(value: patientViewModel),
       ],
       child: MaterialApp(
         title: appName,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF00695C),
-            brightness: Brightness.light,
-          ),
-          appBarTheme: const AppBarTheme(centerTitle: false),
-          inputDecorationTheme: InputDecorationTheme(
-            border: const OutlineInputBorder(),
-            filled: true,
-            fillColor: const Color(0xFFF5F5F5),
-          ),
-          cardTheme: CardThemeData(
-            elevation: 1,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            clipBehavior: Clip.antiAlias,
-          ),
-        ),
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
         locale: const Locale('id', 'ID'),
         supportedLocales: const [Locale('id', 'ID')],
         localizationsDelegates: const [

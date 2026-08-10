@@ -24,6 +24,8 @@ migrate_working_dir/
 .vscode/
 
 # Secrets & local configuration
+# Apps Script backend source (code.gs, *.gs) is kept out of the repo
+*.gs
 .env
 .env.local
 .env.*.local

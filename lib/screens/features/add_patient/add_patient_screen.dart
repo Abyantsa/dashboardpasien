@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
+import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/services/template_parser.dart';
 
 /// Form to add a patient manually or by parsing a text template.
@@ -65,10 +65,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
       if (!valid) return;
 
-      final queueProvider = context.read<QueueProvider>();
-      final patientProvider = context.read<PatientProvider>();
+      final queueViewModel = context.read<QueueViewModel>();
+      final patientViewModel = context.read<PatientViewModel>();
 
-      if (queueProvider.queue == null) {
+      if (queueViewModel.queue == null) {
         _showMessage('Antrian belum dimuat. Silakan muat ulang halaman.');
         return;
       }
@@ -78,12 +78,12 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         age: templateData?.age ?? int.parse(_ageController.text.trim()),
         complaint: templateData?.complaint ?? _complaintController.text.trim(),
         phoneNumber: templateData?.phoneNumber ?? _phoneController.text.trim(),
-        queueNumber: queueProvider.nextQueueNumber,
-        queueDate: queueProvider.currentDate,
+        queueNumber: queueViewModel.nextQueueNumber,
+        queueDate: queueViewModel.currentDate,
       );
 
-      final created = await patientProvider.addPatient(patient);
-      await queueProvider.addPatientToQueue(created);
+      final created = await patientViewModel.addPatient(patient);
+      queueViewModel.addPatientToQueue(created);
 
       if (!mounted) return;
       Navigator.of(context).pop();

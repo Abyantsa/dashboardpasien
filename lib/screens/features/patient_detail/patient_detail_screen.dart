@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/patient.dart';
-import 'package:dashboard_pasien/providers/patient_provider.dart';
-import 'package:dashboard_pasien/providers/queue_provider.dart';
-import 'package:dashboard_pasien/widgets/status_chip.dart';
-import 'package:dashboard_pasien/utils/date_utils.dart';
+import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/widgets/common/status_chip.dart';
+import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 /// Shows patient details and status update actions.
 class PatientDetailScreen extends StatefulWidget {
@@ -21,10 +21,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
   Future<void> _setStatus(QueueStatus status) async {
     final id = _patient.id;
-    final patientProvider = context.read<PatientProvider>();
-    final queueProvider = context.read<QueueProvider>();
-    await patientProvider.updateStatus(id, status);
-    await queueProvider.applyStatusChange(id, status);
+    final patientViewModel = context.read<PatientViewModel>();
+    final queueViewModel = context.read<QueueViewModel>();
+    await patientViewModel.updateStatus(id, status);
+    queueViewModel.applyStatusChange(id, status);
     if (!mounted) return;
     setState(() => _patient = _patient.copyWith(status: status));
   }
