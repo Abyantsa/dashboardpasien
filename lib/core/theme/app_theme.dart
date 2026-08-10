@@ -1,32 +1,86 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
-import 'app_text_styles.dart';
 
-class AppTheme {
+/// Builds the light/dark Material 3 themes from the shared palette.
+abstract final class AppTheme {
   static ThemeData get lightTheme {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
+    return _build(
+      brightness: Brightness.light,
+      scheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.light,
+        primary: AppColors.primary,
+        secondary: AppColors.secondary,
       ),
-      scaffoldBackgroundColor: AppColors.background,
-      appBarTheme: const AppBarTheme(
+      scaffoldBackground: AppColors.background,
+      surface: AppColors.surface,
+      textPrimary: AppColors.textPrimary,
+      textSecondary: AppColors.textSecondary,
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return _build(
+      brightness: Brightness.dark,
+      scheme: ColorScheme.fromSeed(
+        seedColor: AppDarkColors.primary,
+        brightness: Brightness.dark,
+        primary: AppDarkColors.primary,
+        secondary: AppDarkColors.secondary,
+      ),
+      scaffoldBackground: AppDarkColors.background,
+      surface: AppDarkColors.surface,
+      textPrimary: AppDarkColors.textPrimary,
+      textSecondary: AppDarkColors.textSecondary,
+    );
+  }
+
+  static ThemeData _build({
+    required Brightness brightness,
+    required ColorScheme scheme,
+    required Color scaffoldBackground,
+    required Color surface,
+    required Color textPrimary,
+    required Color textSecondary,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final inputFill = isDark ? surface.withValues(alpha: 0.5) : scaffoldBackground;
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scaffoldBackground,
+      appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: AppColors.surface,
         elevation: 0,
-        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        backgroundColor: surface,
+        foregroundColor: textPrimary,
+        iconTheme: IconThemeData(color: textPrimary),
         titleTextStyle: TextStyle(
-          color: AppColors.textPrimary,
+          color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        indicatorColor: scheme.primary.withValues(alpha: 0.2),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(fontSize: 12, color: textSecondary),
+        ),
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          textStyle: AppTextStyles.button,
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -35,7 +89,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: inputFill,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -44,10 +98,19 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 1,
+        color: surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        elevation: 2,
       ),
     );
   }
