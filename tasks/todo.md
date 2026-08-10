@@ -13,12 +13,13 @@
 - **Verifikasi:** `flutter pub get` sukses; `flutter analyze` bersih.
 - **Commit:** `5b8175d`
 
-### [ ] T2 — Design tokens (palet teal/biru + dark)
+### [x] T2 — Design tokens (palet teal/biru + dark)
 - **Files:** `core/theme/app_colors.dart`, `core/theme/app_text_styles.dart`, `core/theme/app_theme.dart`
 - **AC:** Palet primary teal (`#0D9488`/`#00695C`) + secondary biru; varian `darkColors`; `app_theme.dart` mengekspos `lightTheme` + `darkTheme`.
 - **Verifikasi:** `flutter analyze` bersih; `flutter test` (semua tes lama) tetap hijau.
+- **Commit:** `2782983`
 
-### [ ] T3 — Dark mode manual end-to-end
+### [x] T3 — Dark mode manual end-to-end
 - **Files (baru):** `core/theme/theme_mode_store.dart`, `viewmodels/settings_viewmodel.dart`, `screens/features/settings/settings_screen.dart`
 - **Files (ubah):** `main.dart`, `core/constants/app_constants.dart`
 - **AC:**
@@ -26,23 +27,26 @@
   - Pilihan tema tersimpan permanen (di-baca ulang saat app start).
   - `SettingsViewModel` menyediakan `themeMode` + `setThemeMode`.
 - **Verifikasi:** unit test `SettingsViewModel` (persist & restore); widget test toggle mengubah `MaterialApp.themeMode`; cek manual di Android.
+- **Commit:** `9f231a1`
 
-### [ ] T4 — Bottom Navigation (Antrian / Riwayat / Pengaturan)
+### [x] T4 — Bottom Navigation (Antrian / Riwayat / Pengaturan)
 - **Files (baru):** `screens/main/main_navigation_screen.dart`
 - **Files (ubah):** `main.dart`, `screens/main/home_screen.dart` (hapus aksi history dari AppBar), `test/widget_test.dart`
 - **AC:** App start langsung ke tab Antrian; tab Riwayat & Pengaturan bisa dibuka; `home_screen` tidak lagi menavigasi History via AppBar.
 - **Verifikasi:** widget test navigasi antar tab; `flutter analyze` + `flutter test` hijau.
+- **Commit:** `62f507b`
+
+### [x] T5 — Data agregasi 7 hari
+- **Files:** `services/queue_service.dart`, `viewmodels/stats_viewmodel.dart`, `models/` (tambah `DailyCount`)
+- **AC:** `fetchDailyCounts(from,to)` mengembalikan jumlah pasien per tanggal (desc); `StatsViewModel` menyimpan `dailyCounts`, `isLoading`, `error`; ada unit test (termasuk hari kosong).
+- **Verifikasi:** unit test StatsViewModel + fake service; `flutter test` hijau.
+- **Commit:** `3751671`
 
 **✔ CHECKPOINT A** — review manusia + manual QA (toggle tema, 3 tab).
 
 ---
 
 ## Fase B — Home: Statistik + Pencarian & Filter
-
-### [ ] T5 — Data agregasi 7 hari
-- **Files:** `services/queue_service.dart`, `viewmodels/stats_viewmodel.dart`, `models/` (tambah `DailyCount` bila perlu)
-- **AC:** `fetchDailyCounts(from,to)` mengembalikan jumlah pasien per tanggal (desc); `StatsViewModel` menyimpan `dailyCounts`, `isLoading`, `error`; ada unit test (termasuk hari kosong).
-- **Verifikasi:** unit test StatsViewModel + fake service; `flutter test` hijau.
 
 ### [ ] T6 — UI statistik Home
 - **Files (baru):** `widgets/common/stat_card.dart`, `widgets/common/weekly_bar_chart.dart`
