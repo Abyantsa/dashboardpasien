@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/settings_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/stats_viewmodel.dart';
 import 'package:dashboard_pasien/core/theme/theme_mode_store.dart';
 import 'package:dashboard_pasien/core/constants/app_constants.dart';
 import 'package:dashboard_pasien/screens/main/main_navigation_screen.dart';
@@ -35,6 +36,7 @@ void main() {
         ChangeNotifierProvider.value(value: queueViewModel),
         ChangeNotifierProvider.value(value: patientViewModel),
         ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: StatsViewModel(service: FakeQueueService())),
       ],
       child: MaterialApp(home: const MainNavigationScreen()),
     );

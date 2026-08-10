@@ -3,8 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/stats_viewmodel.dart';
 import 'package:dashboard_pasien/screens/main/home_screen.dart';
 import 'package:dashboard_pasien/models/patient.dart';
+import 'package:dashboard_pasien/widgets/common/stat_card.dart';
+import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
+import 'package:dashboard_pasien/widgets/common/status_chip.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 import 'helpers/fake_services.dart';
@@ -50,6 +54,12 @@ void main() {
     return PatientViewModel(service: FakePatientService());
   }
 
+  StatsViewModel makeStatsViewModel({List<Patient>? patients}) {
+    return StatsViewModel(
+      service: FakeQueueService(patients: patients ?? const []),
+    );
+  }
+
   testWidgets('shows patients in the queue', (tester) async {
     final qvm = makeViewModel(patients: [
       makePatient('p1', name: 'Budi Santoso'),
@@ -60,6 +70,7 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -76,13 +87,53 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
         child: const HomeScreen(),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1'), findsOneWidget); // queue number
-    expect(find.text('Menunggu'), findsOneWidget); // status label
+    expect(
+      find.descendant(
+        of: find.byType(PatientCard),
+        matching: find.text('1'),
+      ),
+      findsOneWidget, // queue number
+    );
+    expect(
+      find.descendant(
+        of: find.byType(StatusChip),
+        matching: find.text('Menunggu'),
+      ),
+      findsOneWidget, // status label
+    );
+  });
+
+  testWidgets('shows today summary stat cards', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1'),
+      makePatient('p2', queueNumber: 2),
+    ]);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
+        child: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final cards = tester
+        .widgetList<StatCard>(find.byType(StatCard))
+        .map((c) => (c.label, c.value))
+        .toList();
+
+    expect(cards, contains(('Total', 2)));
+    expect(cards, contains(('Menunggu', 2)));
+    expect(cards, contains(('Dilayani', 0)));
+    expect(cards, contains(('Batal', 0)));
   });
 
   testWidgets('shows empty state when queue is empty', (tester) async {
@@ -92,6 +143,7 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -107,6 +159,7 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(patients: []),
         child: const HomeScreen(),
       ),
     );
@@ -127,6 +180,7 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
         child: const HomeScreen(),
       ),
     );
@@ -143,6 +197,7 @@ void main() {
       wrapWithViewModels(
         queueViewModel: qvm,
         patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
         child: const HomeScreen(),
       ),
     );

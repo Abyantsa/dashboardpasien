@@ -15,6 +15,7 @@ import 'services/queue_service.dart';
 import 'viewmodels/patient_viewmodel.dart';
 import 'viewmodels/queue_viewmodel.dart';
 import 'viewmodels/settings_viewmodel.dart';
+import 'viewmodels/stats_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,14 +31,17 @@ Future<void> main() async {
   );
 
   final prefs = await SharedPreferences.getInstance();
-  final queueViewModel = QueueViewModel(service: SupabaseQueueService());
+  final queueService = SupabaseQueueService();
+  final queueViewModel = QueueViewModel(service: queueService);
   final patientViewModel = PatientViewModel(service: SupabasePatientService());
+  final statsViewModel = StatsViewModel(service: queueService);
   final settingsViewModel = SettingsViewModel(store: ThemeModeStore(prefs));
 
   runApp(
     DashboardPasienApp(
       queueViewModel: queueViewModel,
       patientViewModel: patientViewModel,
+      statsViewModel: statsViewModel,
       settingsViewModel: settingsViewModel,
     ),
   );
@@ -46,12 +50,14 @@ Future<void> main() async {
 class DashboardPasienApp extends StatelessWidget {
   final QueueViewModel queueViewModel;
   final PatientViewModel patientViewModel;
+  final StatsViewModel statsViewModel;
   final SettingsViewModel settingsViewModel;
 
   const DashboardPasienApp({
     super.key,
     required this.queueViewModel,
     required this.patientViewModel,
+    required this.statsViewModel,
     required this.settingsViewModel,
   });
 
@@ -61,6 +67,7 @@ class DashboardPasienApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: queueViewModel),
         ChangeNotifierProvider.value(value: patientViewModel),
+        ChangeNotifierProvider.value(value: statsViewModel),
         ChangeNotifierProvider.value(value: settingsViewModel),
       ],
       child: Builder(

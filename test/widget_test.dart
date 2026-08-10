@@ -5,6 +5,7 @@ import 'package:dashboard_pasien/main.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/settings_viewmodel.dart';
+import 'package:dashboard_pasien/viewmodels/stats_viewmodel.dart';
 import 'package:dashboard_pasien/core/theme/theme_mode_store.dart';
 import 'package:dashboard_pasien/core/constants/app_constants.dart';
 
@@ -22,12 +23,14 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final queueViewModel = QueueViewModel(service: FakeQueueService());
     final patientViewModel = PatientViewModel(service: FakePatientService());
+    final statsViewModel = StatsViewModel(service: FakeQueueService());
     final settingsViewModel = SettingsViewModel(store: ThemeModeStore(prefs));
 
     await tester.pumpWidget(
       DashboardPasienApp(
         queueViewModel: queueViewModel,
         patientViewModel: patientViewModel,
+        statsViewModel: statsViewModel,
         settingsViewModel: settingsViewModel,
       ),
     );
