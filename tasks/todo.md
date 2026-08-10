@@ -7,10 +7,11 @@
 
 ## Fase A — Fondasi Design & Navigasi
 
-### [ ] T1 — Tambah dependensi baru
+### [x] T1 — Tambah dependensi baru
 - **Files:** `pubspec.yaml`
 - **AC:** `shared_preferences`, `share_plus`, `path_provider`, `csv` terdaftar sebagai dependensi langsung.
 - **Verifikasi:** `flutter pub get` sukses; `flutter analyze` bersih.
+- **Commit:** `5b8175d`
 
 ### [ ] T2 — Design tokens (palet teal/biru + dark)
 - **Files:** `core/theme/app_colors.dart`, `core/theme/app_text_styles.dart`, `core/theme/app_theme.dart`
