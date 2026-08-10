@@ -159,22 +159,4 @@ void main() {
       findsOneWidget,
     );
   });
-
-  testWidgets('history action navigates to QueueHistoryScreen', (tester) async {
-    final qvm = makeViewModel(patients: [makePatient('p1')]);
-
-    await tester.pumpWidget(
-      wrapWithViewModels(
-        queueViewModel: qvm,
-        patientViewModel: makePatientViewModel(),
-        child: const HomeScreen(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.history));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Riwayat Antrian'), findsOneWidget);
-  });
 }

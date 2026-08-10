@@ -9,7 +9,7 @@ import 'core/config/supabase_config.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_store.dart';
-import 'screens/main/home_screen.dart';
+import 'screens/main/main_navigation_screen.dart';
 import 'services/patient_service.dart';
 import 'services/queue_service.dart';
 import 'viewmodels/patient_viewmodel.dart';
@@ -79,7 +79,7 @@ class DashboardPasienApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            home: const HomeScreen(),
+            home: const MainNavigationScreen(),
           );
         },
       ),
