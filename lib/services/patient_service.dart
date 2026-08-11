@@ -8,6 +8,18 @@ abstract class PatientService {
 
   /// Updates the status of an existing patient.
   Future<Patient> updatePatientStatus(String id, QueueStatus status);
+
+  /// Updates the editable fields (name, age, complaint, phone) of a patient.
+  Future<Patient> updatePatientData(
+    String id, {
+    required String name,
+    required int age,
+    required String complaint,
+    required String phoneNumber,
+  });
+
+  /// Permanently deletes a patient row.
+  Future<void> deletePatient(String id);
 }
 
 /// Supabase-backed implementation using the `patients` table.
@@ -38,5 +50,33 @@ class SupabasePatientService implements PatientService {
         .single();
 
     return Patient.fromJson(data);
+  }
+
+  @override
+  Future<Patient> updatePatientData(
+    String id, {
+    required String name,
+    required int age,
+    required String complaint,
+    required String phoneNumber,
+  }) async {
+    final data = await _client
+        .from('patients')
+        .update({
+          'name': name,
+          'age': age,
+          'complaint': complaint,
+          'phone_number': phoneNumber,
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+    return Patient.fromJson(data);
+  }
+
+  @override
+  Future<void> deletePatient(String id) async {
+    await _client.from('patients').delete().eq('id', id);
   }
 }

@@ -106,4 +106,33 @@ class FakePatientService implements PatientService {
     created[index] = updated;
     return updated;
   }
+
+  @override
+  Future<Patient> updatePatientData(
+    String id, {
+    required String name,
+    required int age,
+    required String complaint,
+    required String phoneNumber,
+  }) async {
+    if (fail) throw Exception('network down');
+    final index = created.indexWhere((p) => p.id == id);
+    if (index == -1) {
+      throw StateError('Patient $id not found');
+    }
+    final updated = created[index].copyWith(
+      name: name,
+      age: age,
+      complaint: complaint,
+      phoneNumber: phoneNumber,
+    );
+    created[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deletePatient(String id) async {
+    if (fail) throw Exception('network down');
+    created.removeWhere((p) => p.id == id);
+  }
 }
