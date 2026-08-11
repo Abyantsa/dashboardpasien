@@ -74,10 +74,11 @@
 
 ## Fase C — Kelola Pasien (Edit & Hapus)
 
-### [ ] T8 — Layer data edit/hapus
+### [x] T8 — Layer data edit/hapus
 - **Files:** `services/patient_service.dart`, `viewmodels/patient_viewmodel.dart`, `test/patient_viewmodel_test.dart`
 - **AC:** `updatePatient(id, data)` (nama/umur/keluhan/no HP) dan `deletePatient(id)` (hapus permanen) via Supabase; viewmodel delegasi + rethrow error.
 - **Verifikasi:** unit test success + failure (fake service).
+- **Commit:** `585da11`
 
 ### [ ] T9 — Edit pasien end-to-end
 - **Files (baru):** `screens/features/edit_patient/edit_patient_screen.dart`
