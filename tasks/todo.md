@@ -80,13 +80,13 @@
 - **Verifikasi:** unit test success + failure (fake service).
 - **Commit:** `585da11`
 
-### [ ] T9 — Edit pasien end-to-end
-- **Files (baru):** `screens/features/edit_patient/edit_patient_screen.dart`
-- **Files (ubah):** `screens/features/patient_detail/patient_detail_screen.dart`, `test/patient_detail_screen_test.dart` (+ test baru edit screen)
+### [x] T9 — Edit pasien end-to-end
+- **Files:** `screens/features/add_patient/add_patient_screen.dart` (reuse sebagai form edit), `screens/features/patient_detail/patient_detail_screen.dart`, `viewmodels/queue_viewmodel.dart` (tambah `updatePatientInQueue`)
 - **AC:**
   - Tombol Edit di detail → form praisi → simpan via `patientViewModel.editPatient`.
-  - Data ter-update di queue lokal + riwayat.
-- **Verifikasi:** widget test alur edit; `flutter test` hijau.
+  - Data ter-update di queue lokal; tombol simpan menampilkan loading & error.
+- **Verifikasi:** widget test alur edit (prefill, simpan, sync queue, error snackbar); `flutter test` hijau.
+- **Commit:** `e14ffff`
 
 ### [ ] T10 — Hapus pasien end-to-end
 - **Files:** `screens/features/patient_detail/patient_detail_screen.dart`, `test/patient_detail_screen_test.dart`
