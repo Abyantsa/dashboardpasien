@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
+import 'package:dashboard_pasien/screens/features/add_patient/add_patient_screen.dart';
 import 'package:dashboard_pasien/widgets/common/status_chip.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
@@ -19,6 +20,17 @@ class PatientDetailScreen extends StatefulWidget {
 class _PatientDetailScreenState extends State<PatientDetailScreen> {
   late Patient _patient = widget.patient;
 
+  Future<void> _openEdit() async {
+    final updated = await Navigator.of(context).push<Patient>(
+      MaterialPageRoute(
+        builder: (_) => AddPatientScreen(patient: _patient),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() => _patient = updated);
+    }
+  }
+
   Future<void> _setStatus(QueueStatus status) async {
     final id = _patient.id;
     final patientViewModel = context.read<PatientViewModel>();
@@ -32,7 +44,16 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Pasien')),
+      appBar: AppBar(
+        title: const Text('Detail Pasien'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'Edit',
+            onPressed: _openEdit,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

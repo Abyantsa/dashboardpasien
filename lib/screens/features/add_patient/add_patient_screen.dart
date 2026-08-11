@@ -6,8 +6,11 @@ import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/services/template_parser.dart';
 
 /// Form to add a patient manually or by parsing a text template.
+/// When [patient] is provided, the screen becomes an edit form.
 class AddPatientScreen extends StatefulWidget {
-  const AddPatientScreen({super.key});
+  final Patient? patient;
+
+  const AddPatientScreen({super.key, this.patient});
 
   @override
   State<AddPatientScreen> createState() => _AddPatientScreenState();
@@ -29,6 +32,21 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
   TemplateParseResult? _parseResult;
 
+  bool get _isEditing => widget.patient != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final patient = widget.patient;
+    if (patient != null) {
+      _nameController.text = patient.name;
+      _ageController.text = '${patient.age}';
+      _complaintController.text = patient.complaint;
+      _phoneController.text = patient.phoneNumber;
+      _selectedIndex = _manual;
+    }
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -48,11 +66,12 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   Future<void> _submit() async {
     if (_submitting) return;
     _submitting = true;
+    setState(() {});
     try {
       final bool valid;
       final ParsedPatientData? templateData;
 
-      if (_selectedIndex == _manual) {
+      if (_selectedIndex == _manual || _isEditing) {
         valid = _formKey.currentState!.validate();
         templateData = null;
       } else {
@@ -67,6 +86,22 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
       final queueViewModel = context.read<QueueViewModel>();
       final patientViewModel = context.read<PatientViewModel>();
+
+      if (_isEditing) {
+        final updated = await patientViewModel.editPatient(
+          widget.patient!.id,
+          name: templateData?.name ?? _nameController.text.trim(),
+          age: templateData?.age ?? int.parse(_ageController.text.trim()),
+          complaint:
+              templateData?.complaint ?? _complaintController.text.trim(),
+          phoneNumber:
+              templateData?.phoneNumber ?? _phoneController.text.trim(),
+        );
+        queueViewModel.updatePatientInQueue(updated);
+        if (!mounted) return;
+        Navigator.of(context).pop(updated);
+        return;
+      }
 
       if (queueViewModel.queue == null) {
         _showMessage('Antrian belum dimuat. Silakan muat ulang halaman.');
@@ -86,9 +121,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
       queueViewModel.addPatientToQueue(created);
 
       if (!mounted) return;
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(created);
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage(
+        _isEditing
+            ? 'Gagal menyimpan perubahan. Coba lagi.'
+            : 'Gagal menambahkan pasien. Coba lagi.',
+      );
     } finally {
       _submitting = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -101,22 +144,23 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Pasien')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Pasien' : 'Tambah Pasien')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: _manual, label: Text('Form Manual')),
-                ButtonSegment(value: _template, label: Text('Template Teks')),
-              ],
-              selected: {_selectedIndex},
-              onSelectionChanged: (selection) {
-                setState(() => _selectedIndex = selection.first);
-              },
+          if (!_isEditing)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: _manual, label: Text('Form Manual')),
+                  ButtonSegment(value: _template, label: Text('Template Teks')),
+                ],
+                selected: {_selectedIndex},
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedIndex = selection.first);
+                },
+              ),
             ),
-          ),
           Expanded(
             child: _selectedIndex == _manual
                 ? _buildManualForm()
@@ -128,8 +172,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               width: double.infinity,
               child: FilledButton.icon(
                 key: const ValueKey('submitButton'),
-                onPressed: _submit,
-                icon: const Icon(Icons.check),
+                onPressed: _submitting ? null : _submit,
+                icon: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check),
                 label: const Text('Simpan'),
               ),
             ),

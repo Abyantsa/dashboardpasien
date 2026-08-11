@@ -127,4 +127,14 @@ class QueueViewModel extends ChangeNotifier {
     );
     notifyListeners();
   }
+
+  /// Replaces a patient in the current queue with the updated version.
+  /// No-op when the patient id is not in the current queue.
+  void updatePatientInQueue(Patient updated) {
+    final queue = _queue;
+    if (queue == null) return;
+    if (queue.patients.indexWhere((p) => p.id == updated.id) == -1) return;
+    _queue = queue.updatePatient(updated);
+    notifyListeners();
+  }
 }
