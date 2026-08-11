@@ -60,12 +60,13 @@
 
 **✔ CHECKPOINT B** — review manusia + manual QA.
 
-### [ ] T7 — Pencarian & filter
+### [x] T7 — Pencarian & filter
 - **Files:** `viewmodels/queue_viewmodel.dart`, `screens/main/home_screen.dart`, `widgets/common/filter_chips.dart` (baru), `test/queue_viewmodel_test.dart`, `test/home_screen_test.dart`
 - **AC:**
   - `QueueViewModel` punya `searchQuery`, `statusFilter`, `filteredPatients` (filter nama/no HP/nomor antrian + status).
   - Input pencarian + chip filter status di Home; hasil list ter-filter.
 - **Verifikasi:** unit test filter (kombinasi cari+status, tanpa match); widget test interaksi.
+- **Commit:** `e30fc5a`
 
 **✔ CHECKPOINT B** — review manusia + manual QA.
 
