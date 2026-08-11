@@ -88,10 +88,11 @@
 - **Verifikasi:** widget test alur edit (prefill, simpan, sync queue, error snackbar); `flutter test` hijau.
 - **Commit:** `e14ffff`
 
-### [ ] T10 — Hapus pasien end-to-end
-- **Files:** `screens/features/patient_detail/patient_detail_screen.dart`, `test/patient_detail_screen_test.dart`
+### [x] T10 — Hapus pasien end-to-end
+- **Files:** `screens/features/patient_detail/patient_detail_screen.dart`, `viewmodels/queue_viewmodel.dart` (tambah `removePatientFromQueue`), `test/patient_detail_screen_test.dart`
 - **AC:** Aksi Hapus → dialog konfirmasi → `deletePatient` → pasien hilang dari queue (dan riwayat).
 - **Verifikasi:** widget test konfirmasi (setuju & batal); pastikan pasien tidak muncul lagi.
+- **Commit:** `56fea28`
 
 **✔ CHECKPOINT C** — review manusia + manual QA.
 
