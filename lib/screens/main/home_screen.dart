@@ -7,6 +7,7 @@ import 'package:dashboard_pasien/screens/features/patient_detail/patient_detail_
 import 'package:dashboard_pasien/widgets/common/message_view.dart';
 import 'package:dashboard_pasien/widgets/common/stat_card.dart';
 import 'package:dashboard_pasien/widgets/common/weekly_bar_chart.dart';
+import 'package:dashboard_pasien/widgets/common/filter_chips.dart';
 import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
 import 'package:dashboard_pasien/core/constants/app_constants.dart';
 import 'package:dashboard_pasien/core/theme/app_colors.dart';
@@ -118,6 +119,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         _buildStatsHeader(queue, statsViewModel),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: FilterChips(
+            searchQuery: viewModel.searchQuery,
+            onSearchChanged: (v) => viewModel.searchQuery = v,
+            selectedFilter: viewModel.statusFilter,
+            onFilterChanged: (f) => viewModel.statusFilter = f,
+          ),
+        ),
         Expanded(
           child: queue == null || queue.isEmpty
               ? const MessageView(
@@ -127,9 +137,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               : ListView.builder(
                   padding: const EdgeInsets.only(top: 12, bottom: 88),
-                  itemCount: queue.patients.length,
+                  itemCount: viewModel.filteredPatients.length,
                   itemBuilder: (context, index) {
-                    final patient = queue.patients[index];
+                    final patient = viewModel.filteredPatients[index];
                     return PatientCard(
                       patient: patient,
                       onTap: () {

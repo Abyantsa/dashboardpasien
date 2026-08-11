@@ -8,7 +8,6 @@ import 'package:dashboard_pasien/screens/main/home_screen.dart';
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/widgets/common/stat_card.dart';
 import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
-import 'package:dashboard_pasien/widgets/common/status_chip.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 import 'helpers/fake_services.dart';
@@ -29,6 +28,7 @@ void main() {
     String id, {
     String name = 'John Doe',
     int queueNumber = 1,
+    QueueStatus status = QueueStatus.waiting,
   }) {
     return Patient(
       id: id,
@@ -37,7 +37,7 @@ void main() {
       complaint: 'Fever',
       phoneNumber: '08123456789',
       registeredAt: DateTime(today.year, today.month, today.day, 9, 0),
-      status: QueueStatus.waiting,
+      status: status,
       queueNumber: queueNumber,
       queueDate: today,
     );
@@ -98,14 +98,14 @@ void main() {
         of: find.byType(PatientCard),
         matching: find.text('1'),
       ),
-      findsOneWidget, // queue number
+      findsOneWidget, // queue number in circle avatar
     );
     expect(
       find.descendant(
-        of: find.byType(StatusChip),
+        of: find.byType(PatientCard),
         matching: find.text('Menunggu'),
       ),
-      findsOneWidget, // status label
+      findsOneWidget, // status label in StatusChip
     );
   });
 
@@ -134,6 +134,100 @@ void main() {
     expect(cards, contains(('Menunggu', 2)));
     expect(cards, contains(('Dilayani', 0)));
     expect(cards, contains(('Batal', 0)));
+  });
+
+  testWidgets('shows filter chips and search field', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', name: 'Budi Santoso'),
+      makePatient('p2', name: 'Siti Aminah', queueNumber: 2),
+    ]);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
+        child: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Semua'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilterChip, 'Menunggu'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(FilterChip, 'Dipanggil'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(FilterChip, 'Dilayani'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(FilterChip, 'Batal'),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('filter by status updates list', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', name: 'Budi', status: QueueStatus.waiting),
+      makePatient('p2', name: 'Siti', status: QueueStatus.served),
+    ]);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
+        child: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Filter to 'Dilayani' - find the FilterChip by its label
+    await tester.tap(
+      find.widgetWithText(FilterChip, 'Dilayani'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Siti'), findsOneWidget);
+    expect(find.text('Budi'), findsNothing);
+
+    // Back to 'Semua'
+    await tester.tap(
+      find.widgetWithText(FilterChip, 'Semua'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Budi'), findsOneWidget);
+    expect(find.text('Siti'), findsOneWidget);
+  });
+
+  testWidgets('search filters by name', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', name: 'Budi Santoso'),
+      makePatient('p2', name: 'Siti Aminah'),
+    ]);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
+        child: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Budi');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Budi Santoso'), findsOneWidget);
+    expect(find.text('Siti Aminah'), findsNothing);
   });
 
   testWidgets('shows empty state when queue is empty', (tester) async {

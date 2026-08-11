@@ -20,6 +20,9 @@ class QueueViewModel extends ChangeNotifier {
   String? _error;
   int _loadToken = 0;
 
+  String _searchQuery = '';
+  QueueStatus? _statusFilter;
+
   DateTime get currentDate => _currentDate;
 
   DailyQueue? get queue => _queue;
@@ -30,6 +33,39 @@ class QueueViewModel extends ChangeNotifier {
 
   /// Next queue number to assign for the current queue
   int get nextQueueNumber => _queue?.nextQueueNumber ?? 1;
+
+  String get searchQuery => _searchQuery;
+
+  QueueStatus? get statusFilter => _statusFilter;
+
+  set searchQuery(String value) {
+    if (_searchQuery == value) return;
+    _searchQuery = value;
+    notifyListeners();
+  }
+
+  set statusFilter(QueueStatus? value) {
+    if (_statusFilter == value) return;
+    _statusFilter = value;
+    notifyListeners();
+  }
+
+  /// Patients filtered by search query and status filter.
+  List<Patient> get filteredPatients {
+    final queue = _queue;
+    if (queue == null) return const <Patient>[];
+    final q = _searchQuery.trim().toLowerCase();
+    final f = _statusFilter;
+    if (q.isEmpty && f == null) return queue.patients;
+    return queue.patients.where((p) {
+      final matchSearch = q.isEmpty ||
+          p.name.toLowerCase().contains(q) ||
+          p.phoneNumber.contains(q) ||
+          p.queueNumber.toString().contains(q);
+      final matchStatus = f == null || p.status == f;
+      return matchSearch && matchStatus;
+    }).toList();
+  }
 
   /// Loads the queue for [date].
   ///
