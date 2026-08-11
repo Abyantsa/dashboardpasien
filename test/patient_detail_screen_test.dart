@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
@@ -111,5 +112,38 @@ void main() {
     expect(find.text('Panggil'), findsNothing);
     expect(find.text('Layani'), findsNothing);
     expect(find.text('Batal'), findsNothing);
+  });
+
+  testWidgets('confirming delete removes patient from queue and pops', (
+    tester,
+  ) async {
+    await pumpScreen(tester, makePatient());
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hapus Pasien'), findsOneWidget);
+    expect(find.textContaining('dihapus', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PatientDetailScreen), findsNothing);
+    expect(queueViewModel.queue!.isEmpty, isTrue);
+  });
+
+  testWidgets('cancelling delete keeps the patient', (tester) async {
+    await pumpScreen(tester, makePatient());
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hapus Pasien'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Batal'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PatientDetailScreen), findsOneWidget);
+    expect(queueViewModel.queue!.patients.length, equals(1));
   });
 }

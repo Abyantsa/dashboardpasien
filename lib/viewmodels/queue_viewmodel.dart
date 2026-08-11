@@ -137,4 +137,14 @@ class QueueViewModel extends ChangeNotifier {
     _queue = queue.updatePatient(updated);
     notifyListeners();
   }
+
+  /// Removes a patient from the current queue.
+  /// No-op when the patient id is not in the current queue.
+  void removePatientFromQueue(String id) {
+    final queue = _queue;
+    if (queue == null) return;
+    if (queue.patients.indexWhere((p) => p.id == id) == -1) return;
+    _queue = queue.removePatient(id);
+    notifyListeners();
+  }
 }

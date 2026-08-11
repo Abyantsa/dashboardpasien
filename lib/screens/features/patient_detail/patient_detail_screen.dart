@@ -31,6 +31,43 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     }
   }
 
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Pasien'),
+        content: const Text(
+          'Pasien akan dihapus permanen. Lanjutkan?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _deletePatient();
+  }
+
+  Future<void> _deletePatient() async {
+    final id = _patient.id;
+    final patientViewModel = context.read<PatientViewModel>();
+    final queueViewModel = context.read<QueueViewModel>();
+    await patientViewModel.deletePatient(id);
+    queueViewModel.removePatientFromQueue(id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
   Future<void> _setStatus(QueueStatus status) async {
     final id = _patient.id;
     final patientViewModel = context.read<PatientViewModel>();
@@ -51,6 +88,11 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             icon: const Icon(Icons.edit),
             tooltip: 'Edit',
             onPressed: _openEdit,
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete),
+            tooltip: 'Hapus',
+            onPressed: _confirmDelete,
           ),
         ],
       ),
