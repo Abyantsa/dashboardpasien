@@ -100,12 +100,13 @@
 
 ## Fase D — Export CSV
 
-### [ ] T11 — ExportService (logic)
+### [x] T11 — ExportService (logic)
 - **Files (baru):** `services/export_service.dart`, `test/export_service_test.dart`
 - **AC:**
   - Bangun CSV (header + baris pasien; escaping koma/kutip/baris baru) dari daftar `DailyQueue`.
   - Tulis ke file temp (`path_provider`) dengan nama `antrian_YYYYMMDD.csv`.
 - **Verifikasi:** unit test isi CSV (escaping benar, kolom benar); file benar-benar terbentuk.
+- **Commit:** `3b716b1`
 
 ### [ ] T12 — Export CSV end-to-end di Riwayat
 - **Files (baru):** `screens/features/queue_history/export_dialog.dart`
