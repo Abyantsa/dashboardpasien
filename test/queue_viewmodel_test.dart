@@ -195,4 +195,59 @@ void main() {
       );
     });
   });
+
+  group('realtime', () {
+    test('triggers a silent refresh on change without toggling loading',
+        () async {
+      final service = FakeQueueService(patients: [makePatient('p1')]);
+      final realtime = FakeRealtimeService();
+      final viewModel = QueueViewModel(
+        service: service,
+        initialDate: testDate,
+        realtime: realtime,
+      );
+      addTearDown(viewModel.dispose);
+
+      await viewModel.loadQueue(testDate);
+      expect(service.fetchCount, equals(1));
+
+      realtime.emitChange();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(service.fetchCount, equals(2));
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.queue!.patientCount, equals(1));
+    });
+
+    test('picks up patients added on another device', () async {
+      final service = FakeQueueService(patients: [makePatient('p1')]);
+      final realtime = FakeRealtimeService();
+      final viewModel = QueueViewModel(
+        service: service,
+        initialDate: testDate,
+        realtime: realtime,
+      );
+      addTearDown(viewModel.dispose);
+
+      await viewModel.loadQueue(testDate);
+      service.seed.add(makePatient('p2', queueNumber: 2));
+
+      realtime.emitChange();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(viewModel.queue!.patientCount, equals(2));
+      expect(viewModel.nextQueueNumber, equals(3));
+    });
+
+    test('does not refresh when realtime is not provided', () async {
+      final service = FakeQueueService(patients: [makePatient('p1')]);
+      final viewModel = QueueViewModel(
+        service: service,
+        initialDate: testDate,
+      );
+
+      await viewModel.loadQueue(testDate);
+      expect(service.fetchCount, equals(1));
+    });
+  });
 }

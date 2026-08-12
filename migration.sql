@@ -41,5 +41,8 @@ CREATE POLICY "Anyone can delete patients"
 
 -- 3. OPTIONAL REALTIME
 -- =====================================================
--- Uncomment to push queue changes to open screens automatically.
--- ALTER PUBLICATION supabase_realtime ADD TABLE patients;
+-- Push queue changes to open screens automatically.
+-- Runs as part of this migration. If you already ran an earlier
+-- version of this file, run the single statement below once:
+--   ALTER PUBLICATION supabase_realtime ADD TABLE patients;
+ALTER PUBLICATION supabase_realtime ADD TABLE patients;

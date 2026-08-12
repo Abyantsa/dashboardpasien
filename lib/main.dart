@@ -12,6 +12,7 @@ import 'core/theme/theme_mode_store.dart';
 import 'screens/main/main_navigation_screen.dart';
 import 'services/patient_service.dart';
 import 'services/queue_service.dart';
+import 'services/realtime_service.dart';
 import 'viewmodels/patient_viewmodel.dart';
 import 'viewmodels/queue_viewmodel.dart';
 import 'viewmodels/settings_viewmodel.dart';
@@ -32,7 +33,10 @@ Future<void> main() async {
 
   final prefs = await SharedPreferences.getInstance();
   final queueService = SupabaseQueueService();
-  final queueViewModel = QueueViewModel(service: queueService);
+  final queueViewModel = QueueViewModel(
+    service: queueService,
+    realtime: SupabaseRealtimeService(),
+  );
   final patientViewModel = PatientViewModel(service: SupabasePatientService());
   final statsViewModel = StatsViewModel(service: queueService);
   final settingsViewModel = SettingsViewModel(store: ThemeModeStore(prefs));

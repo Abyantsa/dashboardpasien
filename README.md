@@ -7,6 +7,7 @@ Fitur:
 - **Tambah Pasien** — form manual atau parsing template teks.
 - **Detail Pasien** — ubah status (Panggil / Layani / Batal).
 - **Riwayat** — rekap antrian 7 hari terakhir.
+- **Realtime** — perubahan antrian dari perangkat lain muncul otomatis (tanpa reload manual).
 
 ---
 
@@ -64,6 +65,20 @@ lib/
 2. Buka tab **SQL Editor**.
 3. Salin isi `migration.sql` dari repositori ini dan klik **Run**.
 4. Catat nilai **Project URL** dan **anon public key** (di Settings → API).
+
+### Realtime
+
+Aplikasi menyinkronkan antrian antar perangkat via Supabase Realtime (`postgres_changes` pada tabel `patients`). Jika Anda **sudah** menjalankan `migration.sql` versi lama (sebelum fitur ini), aktifkan secara manual:
+
+1. Buka **Supabase Dashboard** → **Database** → **Replication**.
+2. Di bagian **Postgres Changes**, klik tombol **Add new publication** (jika belum ada) atau pilih publication yang ada.
+3. Centang tabel `patients`, lalu **Enable** (untuk `insert`, `update`, `delete`).
+4. Alternatifnya, jalankan sekali di SQL Editor:
+   ```sql
+   ALTER PUBLICATION supabase_realtime ADD TABLE patients;
+   ```
+
+Tanpa langkah ini, aplikasi tetap berjalan normal — hanya saja perubahan antar perangkat tidak tersinkron otomatis.
 
 ## Menjalankan Aplikasi
 

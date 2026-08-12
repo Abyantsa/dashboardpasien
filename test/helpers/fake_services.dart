@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/models/queue.dart';
 import 'package:dashboard_pasien/models/daily_count.dart';
 import 'package:dashboard_pasien/services/patient_service.dart';
 import 'package:dashboard_pasien/services/queue_service.dart';
+import 'package:dashboard_pasien/services/realtime_service.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
 
 /// In-memory [QueueService] for tests.
@@ -73,6 +76,22 @@ class FakeQueueService implements QueueService {
       counts.add(DailyCount(date: d, count: count));
     }
     return counts;
+  }
+}
+
+/// In-memory [RealtimeService] for tests.
+class FakeRealtimeService implements RealtimeService {
+  final StreamController<void> _controller = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get onPatientsChanged => _controller.stream;
+
+  /// Emits a change notification as if a patient row changed elsewhere.
+  void emitChange() => _controller.add(null);
+
+  @override
+  void dispose() {
+    _controller.close();
   }
 }
 
