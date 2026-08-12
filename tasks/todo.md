@@ -121,7 +121,7 @@
 
 ## Fase E — Realtime
 
-### [ ] T13 — Antrian realtime
+### [x] T13 — Antrian realtime
 - **Files (baru):** `services/realtime_service.dart`
 - **Files (ubah):** `viewmodels/queue_viewmodel.dart`, `migration.sql`, `README.md`, `test/queue_viewmodel_test.dart`
 - **AC:**
@@ -129,6 +129,7 @@
   - `QueueViewModel` memanggil silent refresh saat ada perubahan.
   - `migration.sql`: `ALTER PUBLICATION supabase_realtime ADD TABLE patients;` + catatan toggle Realtime di dashboard Supabase di README.
 - **Verifikasi:** unit test bahwa perubahan memicu refresh (fake stream); manual QA 2 perangkat.
+- **Commit:** `58ceab3`
 
 **✔ CHECKPOINT E** — review manusia + manual QA 2 perangkat.
 
