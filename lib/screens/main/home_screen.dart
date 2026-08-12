@@ -135,6 +135,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'Antrian masih kosong',
                   subtitle: 'Tambahkan pasien dengan tombol +',
                 )
+              : viewModel.filteredPatients.isEmpty
+              ? const MessageView(
+                  icon: Icons.search_off,
+                  title: 'Tidak ada pasien yang cocok',
+                  subtitle: 'Ubah kata kunci atau filter status',
+                )
               : ListView.builder(
                   padding: const EdgeInsets.only(top: 12, bottom: 88),
                   itemCount: viewModel.filteredPatients.length,
@@ -159,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildStatsHeader(DailyQueue? queue, StatsViewModel statsViewModel) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final waiting =
         queue == null
             ? 0
@@ -190,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Total',
                   value: total,
                   icon: Icons.groups,
-                  color: AppColors.primary,
+                  color: isDark ? AppDarkColors.primary : AppColors.primary,
                 ),
               ),
               const SizedBox(width: 8),
@@ -199,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Menunggu',
                   value: waiting,
                   icon: Icons.schedule,
-                  color: AppColors.warning,
+                  color: isDark ? AppDarkColors.warning : AppColors.warning,
                 ),
               ),
               const SizedBox(width: 8),
@@ -208,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Dilayani',
                   value: served,
                   icon: Icons.check_circle,
-                  color: AppColors.success,
+                  color: isDark ? AppDarkColors.success : AppColors.success,
                 ),
               ),
               const SizedBox(width: 8),
@@ -217,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Batal',
                   value: cancelled,
                   icon: Icons.cancel,
-                  color: AppColors.error,
+                  color: isDark ? AppDarkColors.error : AppColors.error,
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
 import 'package:dashboard_pasien/viewmodels/patient_viewmodel.dart';
@@ -9,6 +10,8 @@ import 'package:dashboard_pasien/models/patient.dart';
 import 'package:dashboard_pasien/widgets/common/stat_card.dart';
 import 'package:dashboard_pasien/widgets/patients/patient_card.dart';
 import 'package:dashboard_pasien/core/utils/date_utils.dart';
+import 'package:dashboard_pasien/core/theme/app_colors.dart';
+import 'package:dashboard_pasien/core/theme/app_theme.dart';
 
 import 'helpers/fake_services.dart';
 import 'helpers/test_widget.dart';
@@ -244,6 +247,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('kosong', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('shows a no-results message when filter matches nothing',
+      (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', name: 'Budi Santoso'),
+    ]);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        statsViewModel: makeStatsViewModel(),
+        child: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Tidak Ada');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('cocok', findRichText: true), findsOneWidget);
+    expect(find.text('Budi Santoso'), findsNothing);
+  });
+
+  testWidgets('uses dark mode stat colors for icon contrast', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1'),
+      makePatient('p2', queueNumber: 2),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: qvm),
+            ChangeNotifierProvider.value(
+              value: makePatientViewModel(),
+            ),
+            ChangeNotifierProvider.value(
+              value: makeStatsViewModel(),
+            ),
+          ],
+          child: const HomeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final card = tester.widget<StatCard>(
+      find.byWidgetPredicate(
+        (w) => w is StatCard && w.label == 'Total',
+      ),
+    );
+    expect(card.color, isNot(equals(AppColors.primary)));
   });
 
   testWidgets('shows error message when load fails', (tester) async {
