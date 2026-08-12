@@ -137,10 +137,11 @@
 
 ## Fase F — Polish & Verifikasi Akhir
 
-### [ ] T14 — QA states & dark mode
+### [x] T14 — QA states & dark mode
 - **Files:** semua layar (empty/loading/error), `core/theme/`
 - **AC:** Semua state (kosong/loading/error) tampil konsisten di light & dark; touch target ≥ 48dp; teks kontras baik.
 - **Verifikasi:** manual QA tiap layar light+dark; `flutter analyze` bersih.
+- **Commit:** `c47366c`
 
 ### [ ] T15 — Gate akhir & build
 - **AC:** `flutter analyze` 0 issue; `flutter test` semua hijau; `flutter build apk --release --dart-define=...` sukses.
