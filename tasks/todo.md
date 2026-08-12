@@ -108,11 +108,12 @@
 - **Verifikasi:** unit test isi CSV (escaping benar, kolom benar); file benar-benar terbentuk.
 - **Commit:** `3b716b1`
 
-### [ ] T12 — Export CSV end-to-end di Riwayat
+### [x] T12 — Export CSV end-to-end di Riwayat
 - **Files (baru):** `screens/features/queue_history/export_dialog.dart`
 - **Files (ubah):** `screens/features/queue_history/queue_history_screen.dart`, `test/queue_history_screen_test.dart`
 - **AC:** Tombol "Export CSV" → dialog pilih rentang tanggal → file di-share via share sheet Android; empty state jika rentang kosong.
 - **Verifikasi:** widget test dialog & aksi share (fake); manual QA di Android (file terbuka di aplikasi lain).
+- **Commit:** `4d14f6b`
 
 **✔ CHECKPOINT D** — review manusia + manual QA.
 
