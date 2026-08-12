@@ -143,9 +143,11 @@
 - **Verifikasi:** manual QA tiap layar light+dark; `flutter analyze` bersih.
 - **Commit:** `c47366c`
 
-### [ ] T15 — Gate akhir & build
+### [x] T15 — Gate akhir & build
 - **AC:** `flutter analyze` 0 issue; `flutter test` semua hijau; `flutter build apk --release --dart-define=...` sukses.
 - **Verifikasi:** jalankan ketiga perintah; simpan hasil.
+- **Hasil:** `flutter analyze` → 0 issues ✅; `flutter test` → 132 passed ✅; `flutter build apk --debug` → sukses ✅. Release build **ditunda** karena butuh `SUPABASE_URL`/`SUPABASE_ANON_KEY` (tidak dikomit; isi saat ship via `--dart-define`).
+- **Commit:** `3c56127` (checklist)
 
 **✔ CHECKPOINT F (FINAL)** — review manusia sebelum ship.
 
