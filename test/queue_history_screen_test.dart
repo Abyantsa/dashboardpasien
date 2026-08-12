@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:dashboard_pasien/viewmodels/queue_viewmodel.dart';
@@ -99,5 +100,109 @@ void main() {
 
     expect(find.text('Siti Aminah'), findsOneWidget);
     expect(find.text('Dewi Lestari'), findsOneWidget);
+  });
+
+  testWidgets('export button opens a date range dialog', (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', queueDate: today),
+    ]);
+
+    await pumpScreen(tester, qvm);
+
+    await tester.tap(find.byTooltip('Export CSV'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pilih rentang tanggal'), findsOneWidget);
+  });
+
+  testWidgets('exporting a range with patients shares a CSV file',
+      (tester) async {
+    final qvm = makeViewModel(patients: [
+      makePatient('p1', queueDate: today, name: 'Budi Export'),
+    ]);
+    String? sharedPath;
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('export_widget_test'),
+    ))!;
+    addTearDown(() async {
+      if (sharedPath != null) {
+        final file = File(sharedPath!);
+        if (await file.exists()) {
+          try {
+            await file.delete();
+          } on FileSystemException {
+            // best-effort cleanup on Windows
+          }
+        }
+      }
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // best-effort cleanup on Windows
+      }
+    });
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        child: QueueHistoryScreen(
+          exportDirectory: dir,
+          shareFile: (path) async {
+            sharedPath = path;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Export CSV'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (sharedPath == null && DateTime.now().isBefore(deadline)) {
+        await tester.pumpAndSettle();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    });
+
+    expect(sharedPath, isNotNull);
+    expect(sharedPath, endsWith('.csv'));
+    final content = await tester.runAsync(
+      () => File(sharedPath!).readAsString(),
+    );
+    expect(content, contains('Budi Export'));
+    expect(content, contains('Tanggal'));
+  });
+
+  testWidgets('exporting an empty range shows a message and does not share',
+      (tester) async {
+    final qvm = makeViewModel(patients: []);
+    String? sharedPath;
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: qvm,
+        patientViewModel: makePatientViewModel(),
+        child: QueueHistoryScreen(
+          shareFile: (path) async {
+            sharedPath = path;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Export CSV'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+    });
+
+    expect(sharedPath, isNull);
+    expect(find.text('Tidak ada data pada rentang tanggal.'), findsOneWidget);
   });
 }
