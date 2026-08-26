@@ -9,12 +9,18 @@ abstract class PatientService {
   /// Updates the status of an existing patient.
   Future<Patient> updatePatientStatus(String id, QueueStatus status);
 
-  /// Updates the editable fields (name, age, complaint, phone) of a patient.
+  /// Updates the editable fields of a patient.
   Future<Patient> updatePatientData(
     String id, {
     required String name,
-    required int age,
-    required String complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     required String phoneNumber,
   });
 
@@ -56,16 +62,28 @@ class SupabasePatientService implements PatientService {
   Future<Patient> updatePatientData(
     String id, {
     required String name,
-    required int age,
-    required String complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     required String phoneNumber,
   }) async {
     final data = await _client
         .from('patients')
         .update({
           'name': name,
-          'age': age,
-          'complaint': complaint,
+          'nik': nik,
+          'birth_place': birthPlace,
+          'birth_date': birthDate?.toIso8601String().split('T').first,
+          'dusun': dusun,
+          'rt': rt,
+          'rw': rw,
+          'desa': desa,
+          'kecamatan': kecamatan,
           'phone_number': phoneNumber,
         })
         .eq('id', id)

@@ -130,8 +130,14 @@ class FakePatientService implements PatientService {
   Future<Patient> updatePatientData(
     String id, {
     required String name,
-    required int age,
-    required String complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     required String phoneNumber,
   }) async {
     if (fail) throw Exception('network down');
@@ -141,8 +147,14 @@ class FakePatientService implements PatientService {
     }
     final updated = created[index].copyWith(
       name: name,
-      age: age,
-      complaint: complaint,
+      nik: nik,
+      birthPlace: birthPlace,
+      birthDate: birthDate,
+      dusun: dusun,
+      rt: rt,
+      rw: rw,
+      desa: desa,
+      kecamatan: kecamatan,
       phoneNumber: phoneNumber,
     );
     created[index] = updated;
@@ -154,4 +166,41 @@ class FakePatientService implements PatientService {
     if (fail) throw Exception('network down');
     created.removeWhere((p) => p.id == id);
   }
+}
+
+/// Helper function to create test patients with new KTP fields
+Patient createTestPatient({
+  String? id,
+  String name = 'Test Patient',
+  String? nik,
+  String? birthPlace,
+  DateTime? birthDate,
+  String? dusun,
+  String? rt,
+  String? rw,
+  String? desa,
+  String? kecamatan,
+  String phoneNumber = '08123456789',
+  DateTime? registeredAt,
+  QueueStatus status = QueueStatus.waiting,
+  int queueNumber = 1,
+  required DateTime queueDate,
+}) {
+  return Patient(
+    id: id ?? 'test-${DateTime.now().millisecondsSinceEpoch}',
+    name: name,
+    nik: nik,
+    birthPlace: birthPlace,
+    birthDate: birthDate,
+    dusun: dusun,
+    rt: rt,
+    rw: rw,
+    desa: desa,
+    kecamatan: kecamatan,
+    phoneNumber: phoneNumber,
+    registeredAt: registeredAt ?? DateTime.now(),
+    status: status,
+    queueNumber: queueNumber,
+    queueDate: queueDate,
+  );
 }

@@ -8,8 +8,14 @@
 CREATE TABLE patients (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
-  age INTEGER NOT NULL CHECK (age > 0 AND age <= 120),
-  complaint TEXT NOT NULL,
+  nik TEXT,
+  birth_place TEXT,
+  birth_date DATE,
+  dusun TEXT,
+  rt TEXT,
+  rw TEXT,
+  desa TEXT,
+  kecamatan TEXT,
   phone_number TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'waiting'
     CHECK (status IN ('waiting', 'called', 'served', 'cancelled')),

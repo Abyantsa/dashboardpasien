@@ -154,8 +154,25 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            _detailRow('Umur', '${_patient.age}'),
-            _detailRow('Keluhan', _patient.complaint),
+            if (_patient.nik != null && _patient.nik!.isNotEmpty)
+              _detailRow('NIK', _patient.nik!),
+            if (_patient.birthPlace != null && _patient.birthPlace!.isNotEmpty)
+              _detailRow('Tempat Lahir', _patient.birthPlace!),
+            if (_patient.birthDate != null)
+              _detailRow(
+                'Tanggal Lahir',
+                '${_patient.birthDate!.day.toString().padLeft(2, '0')}/${_patient.birthDate!.month.toString().padLeft(2, '0')}/${_patient.birthDate!.year}',
+              ),
+            if (_patient.dusun != null && _patient.dusun!.isNotEmpty)
+              _detailRow('Dusun', _patient.dusun!),
+            if (_patient.rt != null && _patient.rt!.isNotEmpty)
+              _detailRow('RT', _patient.rt!),
+            if (_patient.rw != null && _patient.rw!.isNotEmpty)
+              _detailRow('RW', _patient.rw!),
+            if (_patient.desa != null && _patient.desa!.isNotEmpty)
+              _detailRow('Desa/Kelurahan', _patient.desa!),
+            if (_patient.kecamatan != null && _patient.kecamatan!.isNotEmpty)
+              _detailRow('Kecamatan', _patient.kecamatan!),
             _detailRow(
               'No. HP',
               _patient.phoneNumber.isEmpty ? '-' : _patient.phoneNumber,

@@ -13,14 +13,26 @@ class TemplateParseResult {
 /// Parsed patient data from text template
 class ParsedPatientData {
   final String name;
-  final int age;
-  final String complaint;
+  final String? nik;
+  final String? birthPlace;
+  final String? birthDate;
+  final String? dusun;
+  final String? rt;
+  final String? rw;
+  final String? desa;
+  final String? kecamatan;
   final String? phoneNumber;
 
   ParsedPatientData({
     required this.name,
-    required this.age,
-    required this.complaint,
+    this.nik,
+    this.birthPlace,
+    this.birthDate,
+    this.dusun,
+    this.rt,
+    this.rw,
+    this.desa,
+    this.kecamatan,
     this.phoneNumber,
   });
 }
@@ -68,31 +80,9 @@ class TemplateParser {
     }
 
     final name = values['name'];
-    final ageStr = values['age'];
-    final complaint = values['complaint'];
-    final phone = values['phoneNumber'];
 
     if (name == null || name.isEmpty) {
       errors.add('Field "Nama" wajib diisi');
-    }
-    if (complaint == null || complaint.isEmpty) {
-      errors.add('Field "Keluhan" wajib diisi');
-    }
-
-    int? age;
-    if (ageStr == null || ageStr.isEmpty) {
-      errors.add('Field "Umur" wajib diisi');
-    } else {
-      final parsedAge = int.tryParse(ageStr);
-      if (parsedAge == null) {
-        errors.add('Field "Umur" harus berupa angka');
-      } else if (parsedAge <= 0) {
-        errors.add('Field "Umur" harus lebih dari 0');
-      } else if (parsedAge > 120) {
-        errors.add('Field "Umur" tidak masuk akal');
-      } else {
-        age = parsedAge;
-      }
     }
 
     if (errors.isNotEmpty) {
@@ -102,9 +92,15 @@ class TemplateParser {
     return TemplateParseResult._(
       ParsedPatientData(
         name: name!,
-        age: age!,
-        complaint: complaint!,
-        phoneNumber: phone,
+        nik: values['nik'],
+        birthPlace: values['birthPlace'],
+        birthDate: values['birthDate'],
+        dusun: values['dusun'],
+        rt: values['rt'],
+        rw: values['rw'],
+        desa: values['desa'],
+        kecamatan: values['kecamatan'],
+        phoneNumber: values['phoneNumber'],
       ),
       const [],
     );

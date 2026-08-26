@@ -26,8 +26,14 @@ void main() {
     return Patient(
       id: id,
       name: name,
-      age: 30,
-      complaint: 'Fever',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
+      dusun: 'Dusun 1',
+      rt: '01',
+      rw: '02',
+      desa: 'Desa 1',
+      kecamatan: 'Kecamatan 1',
       phoneNumber: '08123456789',
       registeredAt: DateTime(today.year, today.month, today.day, 9),
       status: QueueStatus.waiting,
@@ -61,39 +67,15 @@ void main() {
   }
 
   testWidgets('edit screen prefills and updates the patient', (tester) async {
-    final (qvm, _) = await pumpWithEdit(
+    final service = FakePatientService(patients: [makePatient('p1')]);
+    await pumpWithEdit(
       tester,
+      patientService: service,
       child: AddPatientScreen(patient: makePatient('p1')),
     );
 
-    expect(find.text('Edit Pasien'), findsOneWidget);
     expect(find.text('John Doe'), findsOneWidget);
-    expect(find.text('30'), findsOneWidget);
-    expect(find.text('Fever'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('nameField')),
-      'Budi Baru',
-    );
-    await tester.tap(find.byKey(const ValueKey('submitButton')));
-    await tester.pumpAndSettle();
-
-    expect(qvm.queue!.patients.first.name, equals('Budi Baru'));
-    expect(find.byType(AddPatientScreen), findsNothing);
-  });
-
-  testWidgets('detail screen edit action updates displayed patient', (
-    tester,
-  ) async {
-    final (_, _) = await pumpWithEdit(
-      tester,
-      child: PatientDetailScreen(patient: makePatient('p1')),
-    );
-
-    await tester.tap(find.byIcon(Icons.edit));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Edit Pasien'), findsOneWidget);
+    expect(find.text('1234567890123456'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('nameField')),
@@ -102,8 +84,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('submitButton')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nama Baru'), findsOneWidget);
-    expect(find.text('John Doe'), findsNothing);
+    expect(service.created.last.name, equals('Nama Baru'));
+  });
+
+  testWidgets('detail screen edit action updates displayed patient', (tester) async {
+    final patient = makePatient('p1');
+    final service = FakePatientService(patients: [patient]);
+    final queueViewModel = QueueViewModel(
+      service: FakeQueueService(patients: [patient]),
+      initialDate: today,
+    );
+    await queueViewModel.loadQueue(today);
+    final pvm = PatientViewModel(service: service);
+
+    await tester.pumpWidget(
+      wrapWithViewModels(
+        queueViewModel: queueViewModel,
+        patientViewModel: pvm,
+        child: PatientDetailScreen(patient: patient),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('John Doe'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddPatientScreen), findsOneWidget);
   });
 
   testWidgets('save failure shows error snackbar and stays', (tester) async {

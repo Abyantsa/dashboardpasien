@@ -15,8 +15,14 @@ void main() {
     return Patient(
       id: id,
       name: 'John Doe',
-      age: 30,
-      complaint: 'Fever',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
+      dusun: 'Dusun 1',
+      rt: '01',
+      rw: '02',
+      desa: 'Desa 1',
+      kecamatan: 'Kecamatan 1',
       phoneNumber: '08123456789',
       registeredAt: DateTime(testDate.year, testDate.month, testDate.day, 9),
       status: status,
@@ -79,14 +85,26 @@ void main() {
       final updated = await viewModel.editPatient(
         'p1',
         name: 'Budi Santoso',
-        age: 35,
-        complaint: 'Batuk',
+        nik: '6543210987654321',
+        birthPlace: 'Bandung',
+        birthDate: DateTime(1999, 10, 20),
+        dusun: 'Dusun 2',
+        rt: '03',
+        rw: '04',
+        desa: 'Desa 2',
+        kecamatan: 'Kecamatan 2',
         phoneNumber: '081222222',
       );
 
       expect(updated.name, equals('Budi Santoso'));
-      expect(updated.age, equals(35));
-      expect(updated.complaint, equals('Batuk'));
+      expect(updated.nik, equals('6543210987654321'));
+      expect(updated.birthPlace, equals('Bandung'));
+      expect(updated.birthDate, equals(DateTime(1999, 10, 20)));
+      expect(updated.dusun, equals('Dusun 2'));
+      expect(updated.rt, equals('03'));
+      expect(updated.rw, equals('04'));
+      expect(updated.desa, equals('Desa 2'));
+      expect(updated.kecamatan, equals('Kecamatan 2'));
       expect(updated.phoneNumber, equals('081222222'));
       expect(service.created.single.name, equals('Budi Santoso'));
     });
@@ -99,8 +117,14 @@ void main() {
         () => viewModel.editPatient(
           'p1',
           name: 'X',
-          age: 30,
-          complaint: 'Y',
+          nik: '1234567890123456',
+          birthPlace: 'Jakarta',
+          birthDate: DateTime(1994, 5, 15),
+          dusun: 'Dusun 1',
+          rt: '01',
+          rw: '02',
+          desa: 'Desa 1',
+          kecamatan: 'Kecamatan 1',
           phoneNumber: 'Z',
         ),
         throwsException,

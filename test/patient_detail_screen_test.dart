@@ -26,8 +26,9 @@ void main() {
     return Patient(
       id: 'p1',
       name: 'Budi Santoso',
-      age: 30,
-      complaint: 'Demam tinggi',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
       phoneNumber: '08123456789',
       registeredAt: DateTime(today.year, today.month, today.day, 9, 30),
       status: status,
@@ -58,8 +59,7 @@ void main() {
     await pumpScreen(tester, makePatient());
 
     expect(find.text('Budi Santoso'), findsOneWidget);
-    expect(find.text('30'), findsOneWidget);
-    expect(find.text('Demam tinggi'), findsOneWidget);
+    expect(find.text('1234567890123456'), findsOneWidget);
     expect(find.text('08123456789'), findsOneWidget);
     expect(find.text('3'), findsOneWidget); // queue number
   });

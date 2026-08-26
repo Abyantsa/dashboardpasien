@@ -31,8 +31,9 @@ void main() {
     return Patient(
       id: id,
       name: name,
-      age: 30,
-      complaint: 'Fever',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
       phoneNumber: '08123456789',
       registeredAt: DateTime(queueDate.year, queueDate.month, queueDate.day, 9),
       status: QueueStatus.waiting,

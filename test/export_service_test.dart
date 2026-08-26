@@ -16,8 +16,9 @@ void main() {
     return Patient(
       id: 'p-$queueNumber',
       name: name,
-      age: 30,
-      complaint: 'Demam tinggi',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
       phoneNumber: phone,
       registeredAt: DateTime(date.year, date.month, date.day, 9, 30),
       status: status,
@@ -40,13 +41,13 @@ void main() {
     expect(header, contains('Tanggal'));
     expect(header, contains('No. Antrian'));
     expect(header, contains('Nama'));
-    expect(header, contains('Umur'));
-    expect(header, contains('Keluhan'));
+    expect(header, contains('NIK'));
+    expect(header, contains('Tempat Lahir'));
     expect(header, contains('No. HP'));
     expect(header, contains('Status'));
     expect(lines.length, equals(2));
     expect(lines[1], contains('Budi'));
-    expect(lines[1], contains('Demam tinggi'));
+    expect(lines[1], contains('1234567890123456'));
     expect(lines[1], contains('08123456789'));
   });
 

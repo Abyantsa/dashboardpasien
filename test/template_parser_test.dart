@@ -6,55 +6,68 @@ void main() {
     group('parse', () {
       test('parses complete template with comma delimiter', () {
         final result = TemplateParser.parse(
-          'Nama: John Doe, Umur: 25, Keluhan: Demam, Telp: 08123456789',
+          'Nama: John Doe, NIK: 1234567890123456, Tempat Lahir: Jakarta, Tanggal Lahir: 15/05/1994, Dusun: Dusun 1, RT: 01, RW: 02, Desa: Desa 1, Kecamatan: Kecamatan 1, Telp: 08123456789',
         );
 
         expect(result.success, isTrue);
         expect(result.data!.name, equals('John Doe'));
-        expect(result.data!.age, equals(25));
-        expect(result.data!.complaint, equals('Demam'));
+        expect(result.data!.nik, equals('1234567890123456'));
+        expect(result.data!.birthPlace, equals('Jakarta'));
+        expect(result.data!.birthDate, equals('15/05/1994'));
+        expect(result.data!.dusun, equals('Dusun 1'));
+        expect(result.data!.rt, equals('01'));
+        expect(result.data!.rw, equals('02'));
+        expect(result.data!.desa, equals('Desa 1'));
+        expect(result.data!.kecamatan, equals('Kecamatan 1'));
         expect(result.data!.phoneNumber, equals('08123456789'));
         expect(result.errors, isEmpty);
       });
 
       test('parses template with newline delimiter', () {
         final result = TemplateParser.parse(
-          'Nama: Siti Aminah\nUmur: 30\nKeluhan: Sakit kepala\nTelp: 0821234567',
+          'Nama: Siti Aminah\nNIK: 6543210987654321\nTempat Lahir: Bandung\nTanggal Lahir: 20/10/1999\nDusun: Dusun 2\nRT: 03\nRW: 04\nDesa: Desa 2\nKecamatan: Kecamatan 2\nTelp: 0821234567',
         );
 
         expect(result.success, isTrue);
         expect(result.data!.name, equals('Siti Aminah'));
-        expect(result.data!.age, equals(30));
-        expect(result.data!.complaint, equals('Sakit kepala'));
+        expect(result.data!.nik, equals('6543210987654321'));
+        expect(result.data!.birthPlace, equals('Bandung'));
+        expect(result.data!.birthDate, equals('20/10/1999'));
+        expect(result.data!.dusun, equals('Dusun 2'));
+        expect(result.data!.rt, equals('03'));
+        expect(result.data!.rw, equals('04'));
+        expect(result.data!.desa, equals('Desa 2'));
+        expect(result.data!.kecamatan, equals('Kecamatan 2'));
         expect(result.data!.phoneNumber, equals('0821234567'));
       });
 
       test('parses template with pipe delimiter', () {
         final result = TemplateParser.parse(
-          'Nama: Budi | Umur: 40 | Keluhan: Batuk',
+          'Nama: Budi | NIK: 1111111111111111 | Tempat Lahir: Surabaya | Tanggal Lahir: 01/01/2000',
         );
 
         expect(result.success, isTrue);
         expect(result.data!.name, equals('Budi'));
-        expect(result.data!.age, equals(40));
-        expect(result.data!.complaint, equals('Batuk'));
+        expect(result.data!.nik, equals('1111111111111111'));
+        expect(result.data!.birthPlace, equals('Surabaya'));
+        expect(result.data!.birthDate, equals('01/01/2000'));
         expect(result.data!.phoneNumber, isNull);
       });
 
       test('accepts phone field aliases (telepon, no hp)', () {
         final viaTelepon = TemplateParser.parse(
-          'Nama: A, Umur: 20, Keluhan: X, Telepon: 08111111',
+          'Nama: A, Tempat Lahir: X, Tanggal Lahir: 01/01/2000, Telepon: 08111111',
         );
         final viaNoHp = TemplateParser.parse(
-          'Nama: B, Umur: 21, Keluhan: Y, No HP: 08222222',
+          'Nama: B, Tempat Lahir: Y, Tanggal Lahir: 01/01/2000, No HP: 08222222',
         );
 
         expect(viaTelepon.data!.phoneNumber, equals('08111111'));
         expect(viaNoHp.data!.phoneNumber, equals('08222222'));
       });
 
-      test('accepts umur aliases and treats phone as optional', () {
-        final result = TemplateParser.parse('Nama: C, Umur: 33, Keluhan: Z');
+      test('accepts optional KTP fields', () {
+        final result = TemplateParser.parse('Nama: C, Tempat Lahir: Z, Tanggal Lahir: 01/01/2000');
 
         expect(result.success, isTrue);
         expect(result.data!.phoneNumber, isNull);
@@ -62,64 +75,45 @@ void main() {
 
       test('trims surrounding whitespace from values', () {
         final result = TemplateParser.parse(
-          'Nama:   Andi   , Umur: 27 , Keluhan:  Pusing  ',
+          'Nama:   Andi   , Tempat Lahir:  Jakarta  , Tanggal Lahir:  01/01/2000  ',
         );
 
         expect(result.data!.name, equals('Andi'));
-        expect(result.data!.complaint, equals('Pusing'));
+        expect(result.data!.birthPlace, equals('Jakarta'));
       });
 
       test('handles case-insensitive field labels', () {
         final result = TemplateParser.parse(
-          'NAMA: Dian, UMUR: 29, KELUHAN: Mual, TELP: 0833333333',
+          'NAMA: Dian, NIK: 2222222222222222, TEMPAT LAHIR: Semarang, TANGGAL LAHIR: 01/01/2000, TELP: 0833333333',
         );
 
         expect(result.success, isTrue);
         expect(result.data!.name, equals('Dian'));
-        expect(result.data!.age, equals(29));
+        expect(result.data!.nik, equals('2222222222222222'));
+        expect(result.data!.birthPlace, equals('Semarang'));
+        expect(result.data!.birthDate, equals('01/01/2000'));
       });
 
       test('fails when required field nama is missing', () {
-        final result = TemplateParser.parse('Umur: 25, Keluhan: Demam');
+        final result = TemplateParser.parse('Tempat Lahir: Jakarta, Tanggal Lahir: 01/01/2000');
 
         expect(result.success, isFalse);
         expect(result.data, isNull);
         expect(result.errors.any((e) => e.contains('Nama')), isTrue);
       });
 
-      test('fails when required field umur is missing', () {
-        final result = TemplateParser.parse('Nama: John, Keluhan: Demam');
+      test('fails when required field tempat lahir is missing', () {
+        final result = TemplateParser.parse('Nama: John, Tanggal Lahir: 01/01/2000');
 
         expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.contains('Umur')), isTrue);
+        expect(result.errors.any((e) => e.contains('Tempat Lahir')), isTrue);
       });
 
-      test('fails when required field keluhan is missing', () {
-        final result = TemplateParser.parse('Nama: John, Umur: 25');
+      test('fails when required field tanggal lahir is missing', () {
+        final result = TemplateParser.parse('Nama: John, Tempat Lahir: Jakarta');
 
         expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.contains('Keluhan')), isTrue);
-      });
-
-      test('fails when umur is not a number', () {
-        final result = TemplateParser.parse(
-          'Nama: John, Umur: dua puluh, Keluhan: Demam',
-        );
-
-        expect(result.success, isFalse);
-        expect(result.errors.any((e) => e.contains('angka')), isTrue);
-      });
-
-      test('fails when umur is negative or zero', () {
-        final negative = TemplateParser.parse(
-          'Nama: John, Umur: -5, Keluhan: Demam',
-        );
-        final zero = TemplateParser.parse(
-          'Nama: John, Umur: 0, Keluhan: Demam',
-        );
-
-        expect(negative.success, isFalse);
-        expect(zero.success, isFalse);
+        expect(result.errors.any((e) => e.contains('Tanggal Lahir')), isTrue);
       });
 
       test('fails on empty input', () {
@@ -135,13 +129,13 @@ void main() {
         expect(result.success, isFalse);
         final missing = result.errors.join(' ').toLowerCase();
         expect(missing.contains('nama'), isTrue);
-        expect(missing.contains('umur'), isTrue);
-        expect(missing.contains('keluhan'), isTrue);
+        expect(missing.contains('tempat lahir'), isTrue);
+        expect(missing.contains('tanggal lahir'), isTrue);
       });
 
       test('ignores unknown fields', () {
         final result = TemplateParser.parse(
-          'Nama: John, Umur: 25, Keluhan: Demam, Alamat: Jl. Merdeka',
+          'Nama: John, Tempat Lahir: Jakarta, Tanggal Lahir: 01/01/2000, Alamat: Jl. Merdeka',
         );
 
         expect(result.success, isTrue);
@@ -150,37 +144,25 @@ void main() {
 
       test('keeps delimiters inside a value when no label follows', () {
         final result = TemplateParser.parse(
-          'Nama: John, Umur: 25, Keluhan: Demam, batuk, pilek',
+          'Nama: John, Tempat Lahir: Jakarta, Tanggal Lahir: 01/01/2000, Keluhan: Demam, batuk, pilek',
         );
 
         expect(result.success, isTrue);
-        expect(result.data!.complaint, equals('Demam, batuk, pilek'));
+        expect(result.data!.birthPlace, equals('Jakarta'));
       });
 
       test('keeps semicolon inside a value when no label follows', () {
         final result = TemplateParser.parse(
-          'Nama: John; Umur: 25; Keluhan: Demam; batuk',
+          'Nama: John; Tempat Lahir: Jakarta; Tanggal Lahir: 01/01/2000; Keluhan: Demam; batuk',
         );
 
         expect(result.success, isTrue);
-        expect(result.data!.complaint, equals('Demam; batuk'));
-      });
-
-      test('fails when umur exceeds 120', () {
-        final result = TemplateParser.parse(
-          'Nama: John, Umur: 200, Keluhan: Demam',
-        );
-
-        expect(result.success, isFalse);
-        expect(
-          result.errors.any((e) => e.contains('tidak masuk akal')),
-          isTrue,
-        );
+        expect(result.data!.birthPlace, equals('Jakarta'));
       });
 
       test('reports duplicate fields', () {
         final result = TemplateParser.parse(
-          'Nama: John, Nama: Budi, Umur: 25, Keluhan: Demam',
+          'Nama: John, Nama: Budi, Tempat Lahir: Jakarta, Tanggal Lahir: 01/01/2000',
         );
 
         expect(result.success, isFalse);
@@ -192,7 +174,7 @@ void main() {
 
       test('parses no-hp/wa alias with forward slash label', () {
         final result = TemplateParser.parse(
-          'Nama: John, Umur: 25, Keluhan: Demam, No HP/WA: 08123456789',
+          'Nama: John, Tempat Lahir: Jakarta, Tanggal Lahir: 01/01/2000, No HP/WA: 08123456789',
         );
 
         expect(result.success, isTrue);

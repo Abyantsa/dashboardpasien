@@ -25,10 +25,28 @@ class PatientCard extends StatelessWidget {
           ),
         ),
         title: Text(patient.name),
-        subtitle: Text(patient.complaint),
+        subtitle: Text(
+          _buildSubtitle(),
+        ),
         trailing: StatusChip(status: patient.status),
         onTap: onTap,
       ),
     );
+  }
+
+  String _buildSubtitle() {
+    final parts = <String>[];
+    if (patient.birthPlace != null && patient.birthPlace!.isNotEmpty) {
+      parts.add('Lahir: ${patient.birthPlace}');
+    }
+    if (patient.birthDate != null) {
+      parts.add(
+        'Tgl: ${patient.birthDate!.day.toString().padLeft(2, '0')}/${patient.birthDate!.month.toString().padLeft(2, '0')}/${patient.birthDate!.year}',
+      );
+    }
+    if (patient.desa != null && patient.desa!.isNotEmpty) {
+      parts.add('Desa: ${patient.desa}');
+    }
+    return parts.isEmpty ? '-' : parts.join(' | ');
   }
 }

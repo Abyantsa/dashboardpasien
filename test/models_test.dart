@@ -32,8 +32,14 @@ void main() {
       testDate = DateTime(2024, 1, 15);
       testPatient = Patient.create(
         name: 'John Doe',
-        age: 30,
-        complaint: 'Fever',
+        nik: '1234567890123456',
+        birthPlace: 'Jakarta',
+        birthDate: DateTime(1994, 5, 15),
+        dusun: 'Dusun 1',
+        rt: '01',
+        rw: '02',
+        desa: 'Desa 1',
+        kecamatan: 'Kecamatan 1',
         phoneNumber: '08123456789',
         queueNumber: 1,
         queueDate: testDate,
@@ -42,8 +48,14 @@ void main() {
 
     test('create generates patient with correct defaults', () {
       expect(testPatient.name, equals('John Doe'));
-      expect(testPatient.age, equals(30));
-      expect(testPatient.complaint, equals('Fever'));
+      expect(testPatient.nik, equals('1234567890123456'));
+      expect(testPatient.birthPlace, equals('Jakarta'));
+      expect(testPatient.birthDate, equals(DateTime(1994, 5, 15)));
+      expect(testPatient.dusun, equals('Dusun 1'));
+      expect(testPatient.rt, equals('01'));
+      expect(testPatient.rw, equals('02'));
+      expect(testPatient.desa, equals('Desa 1'));
+      expect(testPatient.kecamatan, equals('Kecamatan 1'));
       expect(testPatient.phoneNumber, equals('08123456789'));
       expect(testPatient.queueNumber, equals(1));
       expect(testPatient.queueDate, equals(testDate));
@@ -55,8 +67,14 @@ void main() {
     test('create generates unique UUID v4 ids', () {
       final second = Patient.create(
         name: 'Jane Doe',
-        age: 25,
-        complaint: 'Cough',
+        nik: '6543210987654321',
+        birthPlace: 'Bandung',
+        birthDate: DateTime(1999, 10, 20),
+        dusun: 'Dusun 2',
+        rt: '03',
+        rw: '04',
+        desa: 'Desa 2',
+        kecamatan: 'Kecamatan 2',
         phoneNumber: '081',
         queueNumber: 2,
         queueDate: testDate,
@@ -75,8 +93,14 @@ void main() {
 
       expect(restored.id, equals(testPatient.id));
       expect(restored.name, equals(testPatient.name));
-      expect(restored.age, equals(testPatient.age));
-      expect(restored.complaint, equals(testPatient.complaint));
+      expect(restored.nik, equals(testPatient.nik));
+      expect(restored.birthPlace, equals(testPatient.birthPlace));
+      expect(restored.birthDate, equals(testPatient.birthDate));
+      expect(restored.dusun, equals(testPatient.dusun));
+      expect(restored.rt, equals(testPatient.rt));
+      expect(restored.rw, equals(testPatient.rw));
+      expect(restored.desa, equals(testPatient.desa));
+      expect(restored.kecamatan, equals(testPatient.kecamatan));
       expect(restored.phoneNumber, equals(testPatient.phoneNumber));
       expect(restored.queueNumber, equals(testPatient.queueNumber));
       expect(restored.queueDate, equals(testPatient.queueDate));
@@ -91,8 +115,8 @@ void main() {
 
       expect(updated.name, equals('Jane Doe'));
       expect(updated.status, equals(QueueStatus.called));
-      expect(updated.age, equals(testPatient.age));
-      expect(updated.complaint, equals(testPatient.complaint));
+      expect(updated.nik, equals(testPatient.nik));
+      expect(updated.birthPlace, equals(testPatient.birthPlace));
       expect(updated.id, equals(testPatient.id));
     });
 
@@ -120,8 +144,14 @@ void main() {
       patient1 = Patient(
         id: 'patient-1',
         name: 'John Doe',
-        age: 30,
-        complaint: 'Fever',
+        nik: '1234567890123456',
+        birthPlace: 'Jakarta',
+        birthDate: DateTime(1994, 5, 15),
+        dusun: 'Dusun 1',
+        rt: '01',
+        rw: '02',
+        desa: 'Desa 1',
+        kecamatan: 'Kecamatan 1',
         phoneNumber: '08123456789',
         registeredAt: DateTime(2024, 1, 15, 10, 0),
         status: QueueStatus.waiting,
@@ -131,8 +161,14 @@ void main() {
       patient2 = Patient(
         id: 'patient-2',
         name: 'Jane Smith',
-        age: 25,
-        complaint: 'Headache',
+        nik: '6543210987654321',
+        birthPlace: 'Bandung',
+        birthDate: DateTime(1999, 10, 20),
+        dusun: 'Dusun 2',
+        rt: '03',
+        rw: '04',
+        desa: 'Desa 2',
+        kecamatan: 'Kecamatan 2',
         phoneNumber: '08198765432',
         registeredAt: DateTime(2024, 1, 15, 10, 5),
         status: QueueStatus.waiting,

@@ -22,15 +22,27 @@ class PatientViewModel extends ChangeNotifier {
   Future<Patient> editPatient(
     String id, {
     required String name,
-    required int age,
-    required String complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     required String phoneNumber,
   }) {
     return _service.updatePatientData(
       id,
       name: name,
-      age: age,
-      complaint: complaint,
+      nik: nik,
+      birthPlace: birthPlace,
+      birthDate: birthDate,
+      dusun: dusun,
+      rt: rt,
+      rw: rw,
+      desa: desa,
+      kecamatan: kecamatan,
       phoneNumber: phoneNumber,
     );
   }

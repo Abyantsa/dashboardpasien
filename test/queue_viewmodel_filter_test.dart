@@ -21,8 +21,9 @@ void main() {
     return Patient(
       id: id,
       name: name,
-      age: 30,
-      complaint: 'Fever',
+      nik: '1234567890123456',
+      birthPlace: 'Jakarta',
+      birthDate: DateTime(1994, 5, 15),
       phoneNumber: phone,
       registeredAt: DateTime(today.year, today.month, today.day, 9),
       status: status,

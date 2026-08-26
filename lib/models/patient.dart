@@ -33,8 +33,14 @@ enum QueueStatus {
 class Patient {
   final String id;
   final String name;
-  final int age;
-  final String complaint;
+  final String? nik;
+  final String? birthPlace;
+  final DateTime? birthDate;
+  final String? dusun;
+  final String? rt;
+  final String? rw;
+  final String? desa;
+  final String? kecamatan;
   final String phoneNumber;
   final DateTime registeredAt;
   final QueueStatus status;
@@ -44,8 +50,14 @@ class Patient {
   Patient({
     required this.id,
     required this.name,
-    required this.age,
-    required this.complaint,
+    this.nik,
+    this.birthPlace,
+    this.birthDate,
+    this.dusun,
+    this.rt,
+    this.rw,
+    this.desa,
+    this.kecamatan,
     required this.phoneNumber,
     required this.registeredAt,
     required this.status,
@@ -56,8 +68,14 @@ class Patient {
   /// Create a new patient with auto-generated ID and current timestamp
   factory Patient.create({
     required String name,
-    required int age,
-    required String complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     required String phoneNumber,
     required int queueNumber,
     required DateTime queueDate,
@@ -65,8 +83,14 @@ class Patient {
     return Patient(
       id: const Uuid().v4(),
       name: name,
-      age: age,
-      complaint: complaint,
+      nik: nik,
+      birthPlace: birthPlace,
+      birthDate: birthDate,
+      dusun: dusun,
+      rt: rt,
+      rw: rw,
+      desa: desa,
+      kecamatan: kecamatan,
       phoneNumber: phoneNumber,
       registeredAt: DateTime.now(),
       status: QueueStatus.waiting,
@@ -80,8 +104,16 @@ class Patient {
     return Patient(
       id: json['id'] as String,
       name: json['name'] as String,
-      age: json['age'] as int,
-      complaint: json['complaint'] as String,
+      nik: json['nik'] as String?,
+      birthPlace: json['birth_place'] as String?,
+      birthDate: json['birth_date'] != null
+          ? DateTime.parse(json['birth_date'] as String)
+          : null,
+      dusun: json['dusun'] as String?,
+      rt: json['rt'] as String?,
+      rw: json['rw'] as String?,
+      desa: json['desa'] as String?,
+      kecamatan: json['kecamatan'] as String?,
       phoneNumber: json['phone_number'] as String? ?? '',
       registeredAt: DateTime.parse(json['registered_at'] as String),
       status: QueueStatus.fromString(json['status'] as String),
@@ -95,8 +127,14 @@ class Patient {
     return {
       'id': id,
       'name': name,
-      'age': age,
-      'complaint': complaint,
+      'nik': nik,
+      'birth_place': birthPlace,
+      'birth_date': birthDate?.toIso8601String().split('T').first,
+      'dusun': dusun,
+      'rt': rt,
+      'rw': rw,
+      'desa': desa,
+      'kecamatan': kecamatan,
       'phone_number': phoneNumber,
       'registered_at': registeredAt.toUtc().toIso8601String(),
       'status': status.value,
@@ -109,8 +147,14 @@ class Patient {
   Patient copyWith({
     String? id,
     String? name,
-    int? age,
-    String? complaint,
+    String? nik,
+    String? birthPlace,
+    DateTime? birthDate,
+    String? dusun,
+    String? rt,
+    String? rw,
+    String? desa,
+    String? kecamatan,
     String? phoneNumber,
     DateTime? registeredAt,
     QueueStatus? status,
@@ -120,8 +164,14 @@ class Patient {
     return Patient(
       id: id ?? this.id,
       name: name ?? this.name,
-      age: age ?? this.age,
-      complaint: complaint ?? this.complaint,
+      nik: nik ?? this.nik,
+      birthPlace: birthPlace ?? this.birthPlace,
+      birthDate: birthDate ?? this.birthDate,
+      dusun: dusun ?? this.dusun,
+      rt: rt ?? this.rt,
+      rw: rw ?? this.rw,
+      desa: desa ?? this.desa,
+      kecamatan: kecamatan ?? this.kecamatan,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       registeredAt: registeredAt ?? this.registeredAt,
       status: status ?? this.status,

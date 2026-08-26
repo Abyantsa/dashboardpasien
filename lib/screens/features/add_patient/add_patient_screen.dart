@@ -25,12 +25,19 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
-  final _ageController = TextEditingController();
-  final _complaintController = TextEditingController();
+  final _nikController = TextEditingController();
+  final _birthPlaceController = TextEditingController();
+  final _birthDateController = TextEditingController();
+  final _dusunController = TextEditingController();
+  final _rtController = TextEditingController();
+  final _rwController = TextEditingController();
+  final _desaController = TextEditingController();
+  final _kecamatanController = TextEditingController();
   final _phoneController = TextEditingController();
   final _templateController = TextEditingController();
 
   TemplateParseResult? _parseResult;
+  DateTime? _selectedBirthDate;
 
   bool get _isEditing => widget.patient != null;
 
@@ -40,8 +47,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     final patient = widget.patient;
     if (patient != null) {
       _nameController.text = patient.name;
-      _ageController.text = '${patient.age}';
-      _complaintController.text = patient.complaint;
+      _nikController.text = patient.nik ?? '';
+      _birthPlaceController.text = patient.birthPlace ?? '';
+      if (patient.birthDate != null) {
+        _selectedBirthDate = patient.birthDate;
+        _birthDateController.text = _formatDate(patient.birthDate!);
+      }
+      _dusunController.text = patient.dusun ?? '';
+      _rtController.text = patient.rt ?? '';
+      _rwController.text = patient.rw ?? '';
+      _desaController.text = patient.desa ?? '';
+      _kecamatanController.text = patient.kecamatan ?? '';
       _phoneController.text = patient.phoneNumber;
       _selectedIndex = _manual;
     }
@@ -50,11 +66,36 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _ageController.dispose();
-    _complaintController.dispose();
+    _nikController.dispose();
+    _birthPlaceController.dispose();
+    _birthDateController.dispose();
+    _dusunController.dispose();
+    _rtController.dispose();
+    _rwController.dispose();
+    _desaController.dispose();
+    _kecamatanController.dispose();
     _phoneController.dispose();
     _templateController.dispose();
     super.dispose();
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
+  Future<void> _pickBirthDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedBirthDate ?? DateTime.now().subtract(const Duration(days: 365 * 20)),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedBirthDate = picked;
+        _birthDateController.text = _formatDate(picked);
+      });
+    }
   }
 
   void _parseTemplate() {
@@ -91,11 +132,15 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         final updated = await patientViewModel.editPatient(
           widget.patient!.id,
           name: templateData?.name ?? _nameController.text.trim(),
-          age: templateData?.age ?? int.parse(_ageController.text.trim()),
-          complaint:
-              templateData?.complaint ?? _complaintController.text.trim(),
-          phoneNumber:
-              templateData?.phoneNumber ?? _phoneController.text.trim(),
+          nik: templateData?.nik ?? (_nikController.text.trim().isEmpty ? null : _nikController.text.trim()),
+          birthPlace: templateData?.birthPlace ?? (_birthPlaceController.text.trim().isEmpty ? null : _birthPlaceController.text.trim()),
+          birthDate: templateData?.birthDate != null ? _parseDate(templateData!.birthDate!) : _selectedBirthDate,
+          dusun: templateData?.dusun ?? (_dusunController.text.trim().isEmpty ? null : _dusunController.text.trim()),
+          rt: templateData?.rt ?? (_rtController.text.trim().isEmpty ? null : _rtController.text.trim()),
+          rw: templateData?.rw ?? (_rwController.text.trim().isEmpty ? null : _rwController.text.trim()),
+          desa: templateData?.desa ?? (_desaController.text.trim().isEmpty ? null : _desaController.text.trim()),
+          kecamatan: templateData?.kecamatan ?? (_kecamatanController.text.trim().isEmpty ? null : _kecamatanController.text.trim()),
+          phoneNumber: templateData?.phoneNumber ?? _phoneController.text.trim(),
         );
         queueViewModel.updatePatientInQueue(updated);
         if (!mounted) return;
@@ -110,8 +155,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
 
       final patient = Patient.create(
         name: templateData?.name ?? _nameController.text.trim(),
-        age: templateData?.age ?? int.parse(_ageController.text.trim()),
-        complaint: templateData?.complaint ?? _complaintController.text.trim(),
+        nik: templateData?.nik ?? (_nikController.text.trim().isEmpty ? null : _nikController.text.trim()),
+        birthPlace: templateData?.birthPlace ?? (_birthPlaceController.text.trim().isEmpty ? null : _birthPlaceController.text.trim()),
+        birthDate: templateData?.birthDate != null ? _parseDate(templateData!.birthDate!) : _selectedBirthDate,
+        dusun: templateData?.dusun ?? (_dusunController.text.trim().isEmpty ? null : _dusunController.text.trim()),
+        rt: templateData?.rt ?? (_rtController.text.trim().isEmpty ? null : _rtController.text.trim()),
+        rw: templateData?.rw ?? (_rwController.text.trim().isEmpty ? null : _rwController.text.trim()),
+        desa: templateData?.desa ?? (_desaController.text.trim().isEmpty ? null : _desaController.text.trim()),
+        kecamatan: templateData?.kecamatan ?? (_kecamatanController.text.trim().isEmpty ? null : _kecamatanController.text.trim()),
         phoneNumber: templateData?.phoneNumber ?? _phoneController.text.trim(),
         queueNumber: queueViewModel.nextQueueNumber,
         queueDate: queueViewModel.currentDate,
@@ -133,6 +184,21 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
       _submitting = false;
       if (mounted) setState(() {});
     }
+  }
+
+  DateTime? _parseDate(String dateStr) {
+    // Try parsing dd/MM/yyyy format
+    final parts = dateStr.split('/');
+    if (parts.length == 3) {
+      final day = int.tryParse(parts[0]);
+      final month = int.tryParse(parts[1]);
+      final year = int.tryParse(parts[2]);
+      if (day != null && month != null && year != null) {
+        return DateTime(year, month, day);
+      }
+    }
+    // Try parsing yyyy-MM-dd format (ISO)
+    return DateTime.tryParse(dateStr);
   }
 
   void _showMessage(String message) {
@@ -200,7 +266,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               key: const ValueKey('nameField'),
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Nama',
+                labelText: 'Nama lengkap (sesuai KTP)',
                 border: OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.next,
@@ -210,45 +276,113 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              key: const ValueKey('ageField'),
-              controller: _ageController,
+              key: const ValueKey('nikField'),
+              controller: _nikController,
               decoration: const InputDecoration(
-                labelText: 'Umur',
+                labelText: 'NIK',
                 border: OutlineInputBorder(),
+                hintText: '16 digit',
               ),
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.next,
               validator: (value) {
                 final v = value?.trim() ?? '';
-                if (v.isEmpty) return 'Umur wajib diisi';
-                final age = int.tryParse(v);
-                if (age == null || age <= 0) {
-                  return 'Umur harus berupa angka';
+                if (v.isNotEmpty && v.length != 16) {
+                  return 'NIK harus 16 digit';
                 }
-                if (age > 120) return 'Umur tidak masuk akal';
                 return null;
               },
             ),
             const SizedBox(height: 12),
             TextFormField(
-              key: const ValueKey('complaintField'),
-              controller: _complaintController,
+              key: const ValueKey('birthPlaceField'),
+              controller: _birthPlaceController,
               decoration: const InputDecoration(
-                labelText: 'Keluhan',
+                labelText: 'Tempat Lahir',
                 border: OutlineInputBorder(),
               ),
-              maxLines: 2,
-              textInputAction: TextInputAction.newline,
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? 'Keluhan wajib diisi'
-                  : null,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const ValueKey('birthDateField'),
+              controller: _birthDateController,
+              decoration: const InputDecoration(
+                labelText: 'Tanggal Lahir',
+                border: OutlineInputBorder(),
+                hintText: 'DD/MM/YYYY',
+                suffixIcon: Icon(Icons.calendar_today),
+              ),
+              readOnly: true,
+              onTap: _pickBirthDate,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const ValueKey('dusunField'),
+              controller: _dusunController,
+              decoration: const InputDecoration(
+                labelText: 'Dusun',
+                border: OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    key: const ValueKey('rtField'),
+                    controller: _rtController,
+                    decoration: const InputDecoration(
+                      labelText: 'RT',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    key: const ValueKey('rwField'),
+                    controller: _rwController,
+                    decoration: const InputDecoration(
+                      labelText: 'RW',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const ValueKey('desaField'),
+              controller: _desaController,
+              decoration: const InputDecoration(
+                labelText: 'Desa/Kelurahan',
+                border: OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const ValueKey('kecamatanField'),
+              controller: _kecamatanController,
+              decoration: const InputDecoration(
+                labelText: 'Kecamatan',
+                border: OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 12),
             TextFormField(
               key: const ValueKey('phoneField'),
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'No. HP (opsional)',
+                labelText: 'No. Telpon / WA (opsional)',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
@@ -272,7 +406,8 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
             decoration: const InputDecoration(
               labelText: 'Tempel teks template di sini',
               border: OutlineInputBorder(),
-              hintText: 'Nama: ..., Umur: ..., Keluhan: ..., Telp: ...',
+              hintText:
+                  'Nama: ..., NIK: ..., Tempat Lahir: ..., Tanggal Lahir: ..., Dusun: ..., RT: ..., RW: ..., Desa: ..., Kecamatan: ..., Telp: ...',
             ),
           ),
           const SizedBox(height: 12),
@@ -305,8 +440,22 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               ),
               const SizedBox(height: 8),
               _previewRow('Nama', data.name),
-              _previewRow('Umur', '${data.age}'),
-              _previewRow('Keluhan', data.complaint),
+              if (data.nik != null && data.nik!.isNotEmpty)
+                _previewRow('NIK', data.nik!),
+              if (data.birthPlace != null && data.birthPlace!.isNotEmpty)
+                _previewRow('Tempat Lahir', data.birthPlace!),
+              if (data.birthDate != null && data.birthDate!.isNotEmpty)
+                _previewRow('Tanggal Lahir', data.birthDate!),
+              if (data.dusun != null && data.dusun!.isNotEmpty)
+                _previewRow('Dusun', data.dusun!),
+              if (data.rt != null && data.rt!.isNotEmpty)
+                _previewRow('RT', data.rt!),
+              if (data.rw != null && data.rw!.isNotEmpty)
+                _previewRow('RW', data.rw!),
+              if (data.desa != null && data.desa!.isNotEmpty)
+                _previewRow('Desa/Kelurahan', data.desa!),
+              if (data.kecamatan != null && data.kecamatan!.isNotEmpty)
+                _previewRow('Kecamatan', data.kecamatan!),
               if (data.phoneNumber != null && data.phoneNumber!.isNotEmpty)
                 _previewRow('No. HP', data.phoneNumber!),
             ],
